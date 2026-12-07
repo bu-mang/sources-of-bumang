@@ -46,7 +46,9 @@ sources-of-bumang/
 
 - pnpm 모노레포 · TypeScript strict · NestJS + Drizzle + PostgreSQL · zod · MCP(TypeScript SDK) · 다음 단계에 Expo, Next(블로그).
 - 로컬 포트: API **3400** / PostgreSQL **5435** (루트 포트 레지스트리와 같게).
-- 버전(12-07): Node 24 · pnpm 9.15 · TypeScript 7 · zod 4.6 · vitest 5. 패키지는 CommonJS로 빌드(`module: nodenext`, 상대 import에 `.js`).
+- 버전(12-07): Node 24 · pnpm 12.26 · TypeScript 7 · zod 4.6 · vitest 5. 패키지는 CommonJS로 빌드(`module: nodenext`, 상대 import에 `.js`).
+- **버전은 다른 레포에 맞추지 않고 최신으로 한다**(유저 12-07). 단 `@types/node`는 맥의 Node 판(24)에 맞춘다.
+- **pnpm 12의 공급망 보호는 켜 둔다** — 나온 지 하루 안 된 패키지는 설치하지 않고, 의존성의 설치 스크립트는 `pnpm-workspace.yaml`의 `allowBuilds`에서 하나씩 정한다(지금: `esbuild: false` — 바이너리는 플랫폼 패키지로 이미 깔린다).
 - 명령: `pnpm test` · `pnpm typecheck` · `pnpm build` · `pnpm --filter @sob/contract schema:export`(JSON Schema 다시 만들기 — 규약을 고치면 같이 커밋).
 
 ## 일하는 법
