@@ -10,9 +10,9 @@
 2. **기기마다 공통 형태로 DB에 바로 넣는다.** 맥을 거치지 않는다. 공통 형태(**적재 규약**)는 `packages/contract`의 zod 스키마 하나이고, 모든 창구가 같이 쓴다. **규약이 이 시스템의 심장이다** — 바꿀 때는 `schema` 번호를 올리고 PLANNING에 남긴다.
 3. **항목마다 고유 id**(기기에서 만드는 ULID). 같은 id는 다시 넣지 않는다. 같은 id인데 `hash`(서버가 계산하는 내용 지문)가 다르면 새 판으로 남긴다.
 4. **쌓기만 하는 기록**(링크 · 영상 · 일기 · 대화 · 메모)은 어느 기기에서나 생긴다. **고쳐 쓰는 문서**(목표 같은 정본)는 한 곳에서만 고친다.
-5. **상태가 바뀌면 원래 항목을 고치지 않는다.** `kind: event` 한 줄을 새로 보낸다(예: 영상 봤음). DB가 사건을 모아 지금 상태를 만든다.
+5. **상태가 바뀌면 원래 항목을 고치지 않는다.** `kind: event` 한 줄을 새로 보낸다(예: 영상을 열어 봄 · hype 올림). DB가 사건을 모아 지금 상태를 만든다.
 6. **Claude가 만든 결과**(인사이트 · 돌아보기)도 먼저 맥 보관소(`sob-vault/`)에 파일로 남기고 다시 흘려보낸다.
-7. **분류는 나무가 아니라 갈래 넷**(종류 · 축 · 주제 · 태그), 각각 한 층. 종류는 아홉(bookmark · diary · note · conversation · digest · report · doc · insight · topic)으로 닫혀 있고, **새 종류는 필수 필드나 처리 방식이 다를 때만** 만든다.
+7. **분류는 나무가 아니라 갈래 넷**(종류 · 축 · 주제 · 태그), 각각 한 층. 종류는 여덟(bookmark · diary · note · conversation · doc · digest · insight · topic)으로 닫혀 있고, **새 종류는 필수 필드나 처리 방식이 다를 때만** 만든다.
 8. **북마크 앱이면서 맥락 앱이다.** 파일을 올리지 않는다. URL과 메타데이터를 저장하고, 맥 작업자가 요약본(digest)을 붙인다.
 9. **깔때기.** 저장할 때는 필수 필드만 있으면 된다. 축 · 주제 · 태그가 비어 있으면 맥 작업자가 사건으로 채운다. 내가 붙인 게 이기고, 주제는 있는 것 중에서 고르며 새 주제는 제안만 한다.
 
@@ -34,7 +34,7 @@
 ```
 sources-of-bumang/
 ├── packages/contract/   # zod 적재 규약 (entry · event · ingest 묶음) — 모든 창구가 공유
-├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries(2-b) …
+├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries · /entries/:id(2-b ✓), 기기 토큰(2-c)
 ├── apps/mcp/            # Claude Code용 MCP 서버 — sob_add · sob_search · sob_get · sob_mark · sob_push · sob_digest
 ├── tools/vault-sync/    # sob-vault의 md → 규약 → /ingest (주 1회 + 명시적)
 ├── tools/digester/      # 맥 요약 · 분류 작업자 — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest

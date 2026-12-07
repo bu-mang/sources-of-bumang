@@ -218,7 +218,7 @@ a{color:var(--accent)}
       <text class="s" x="390" y="106" text-anchor="middle">적재 규약 v1 · zod 4</text>
       <line class="sep" x1="318" x2="462" y1="124" y2="124"/>
       <text class="s" x="390" y="152" text-anchor="middle">id · 기기에서 만든 ULID</text>
-      <text class="s" x="390" y="174" text-anchor="middle">kind · 아홉 종류 + 사건</text>
+      <text class="s" x="390" y="174" text-anchor="middle">kind · 여덟 종류 + 사건</text>
       <text class="s" x="390" y="196" text-anchor="middle">hash · 내용 지문</text>
       <line class="sep" x1="318" x2="462" y1="216" y2="216"/>
       <text class="s" x="390" y="244" text-anchor="middle">같은 id → 한 번만</text>
@@ -297,7 +297,7 @@ a{color:var(--accent)}
     <div class="card"><span class="k">2</span><h3>기기마다 DB로 바로</h3><p>맥을 거치지 않는다. 공통 형태는 zod 규약 하나 — 이 시스템의 심장.</p></div>
     <div class="card"><span class="k">3</span><h3>항목마다 고유 id</h3><p>기기에서 만드는 ULID. 같은 id는 한 번만, 지문이 다르면 새 판.</p></div>
     <div class="card"><span class="k">4</span><h3>쌓는 기록 · 고치는 문서</h3><p>링크 · 일기 · 대화는 어디서나 생긴다. 목표 같은 문서는 한 곳에서만 고친다.</p></div>
-    <div class="card"><span class="k">5</span><h3>바뀌면 사건을 더한다</h3><p>원래 항목은 고치지 않는다. "봤음"도 사건 한 줄. DB가 모아 지금 모습을 만든다.</p></div>
+    <div class="card"><span class="k">5</span><h3>바뀌면 사건을 더한다</h3><p>원래 항목은 고치지 않는다. 열어 본 것도, hype도 사건 한 줄. DB가 모아 지금 모습을 만든다.</p></div>
     <div class="card"><span class="k">6</span><h3>Claude의 결과도 상류로</h3><p>인사이트 · 돌아보기는 먼저 sob-vault에 md로 남기고 다시 흘려보낸다.</p></div>
     <div class="card"><span class="k">7</span><h3>나무가 아니라 갈래</h3><p>종류 · 축 · 주제 · 태그, 각각 한 층. 새 종류는 필수 필드나 처리가 다를 때만.</p></div>
     <div class="card"><span class="k">8</span><h3>북마크 앱 + 맥락 앱</h3><p>파일은 올리지 않는다. URL과 메타데이터, 그리고 맥이 붙이는 요약본.</p></div>
@@ -324,10 +324,10 @@ a{color:var(--accent)}
     <div class="facet">
       <h3>종류 <span class="mono" style="font-weight:400;color:var(--muted)">kind</span></h3>
       <p class="q">어떤 모양의 기록인가</p>
-      <span class="count">아홉 · 닫힘 · 늘리면 규약 판 올림</span>
+      <span class="count">여덟 · 닫힘 · 늘리면 규약 판 올림</span>
       <div class="group"><span class="gname">담기</span><div class="chips"><span class="chip on">bookmark</span></div></div>
-      <div class="group"><span class="gname">쓰기</span><div class="chips"><span class="chip">diary</span><span class="chip">note</span><span class="chip">conversation</span></div></div>
-      <div class="group"><span class="gname">정리</span><div class="chips"><span class="chip warm">digest</span><span class="chip">report</span><span class="chip">doc</span><span class="chip warm">insight</span></div></div>
+      <div class="group"><span class="gname">쓰기</span><div class="chips"><span class="chip">diary</span><span class="chip">note</span><span class="chip">conversation</span><span class="chip">doc</span></div></div>
+      <div class="group"><span class="gname">엮기</span><div class="chips"><span class="chip warm">digest</span><span class="chip warm">insight</span></div></div>
       <div class="group"><span class="gname">모으기</span><div class="chips"><span class="chip">topic</span></div></div>
     </div>
     <div class="facet">
@@ -339,7 +339,7 @@ a{color:var(--accent)}
     <div class="facet">
       <h3>주제 <span class="mono" style="font-weight:400;color:var(--muted)">topics</span></h3>
       <p class="q">지금 무엇을 탐구하나</p>
-      <span class="count">여럿 · 생기고 끝남 · 탐구 중 / 쉼 / 끝남</span>
+      <span class="count">여럿 · 생기고 끝남 · 탐구 중 / 쉼 / 끝남 · 탐구 중은 몇 개든</span>
       <div class="chips"><span class="chip on">story-craft · 탐구 중</span><span class="chip dash">+ 새 주제</span></div>
     </div>
     <div class="facet">
@@ -360,7 +360,7 @@ a{color:var(--accent)}
     <p class="sub">저장은 바로, 요약은 맥이 틈틈이. 북마크는 휴대폰에서 "요약 대기"로 보이다가 맥 작업자가 처리하면 요약본이 붙는다.</p>
   </div>
   <div class="fig life">
-    <svg class="dg" viewBox="0 0 1000 320" role="img" aria-label="북마크 저장 후 요약 대기, 작업자가 집어 가서 깊은 요약본이나 얕은 요약본을 만들고, 실패하면 다시 대기로. 내 상태는 안 봄에서 봤음, 다시 볼 것으로 사건을 통해 바뀐다.">
+    <svg class="dg" viewBox="0 0 1000 320" role="img" aria-label="북마크 저장 후 요약 대기, 작업자가 집어 가서 깊은 요약본이나 얕은 요약본을 만들고, 실패하면 다시 대기로. 내 반응은 열어 봄(조회수), hype 올리기 · 내리기, 다시 저장함 사건으로 쌓인다.">
       <defs>
         <marker id="l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
         <marker id="l-aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-w"/></marker>
@@ -392,20 +392,16 @@ a{color:var(--accent)}
       <text class="s" x="325" y="198" text-anchor="middle">실패 · 잠금 만료 → 다시 대기</text>
 
       <line class="sep2" x1="10" x2="990" y1="214" y2="214"/>
-      <text class="hd" x="10" y="242">내 상태 — 원래 북마크는 고치지 않고 사건을 더한다</text>
-      <rect class="box up" x="10" y="258" width="110" height="44" rx="22"/>
-      <text class="t" x="65" y="285" text-anchor="middle">안 봄</text>
-      <path class="ln" d="M120,280 H196" marker-end="url(#l-a)"/>
-      <text class="tag mono" x="158" y="272" text-anchor="middle">status</text>
-      <rect class="box up" x="200" y="258" width="110" height="44" rx="22"/>
-      <text class="t" x="255" y="285" text-anchor="middle">봤음</text>
-      <path class="ln" d="M310,280 H386" marker-end="url(#l-a)"/>
-      <text class="tag mono" x="348" y="272" text-anchor="middle">status</text>
-      <rect class="box up" x="390" y="258" width="130" height="44" rx="22"/>
-      <text class="t" x="455" y="285" text-anchor="middle">다시 볼 것</text>
-      <rect class="box up" x="560" y="252" width="430" height="56" rx="12"/>
-      <text class="t" x="576" y="275">같은 URL을 또 저장 → <tspan class="mono">resaved</tspan> 사건</text>
-      <text class="s" x="576" y="296">여러 번 저장한 것 = 마음이 계속 가는 것. 돌아보기의 신호</text>
+      <text class="hd" x="10" y="242">내 반응 — 원래 북마크는 고치지 않고 사건을 더한다 (나만 남긴다)</text>
+      <rect class="box up" x="10" y="252" width="310" height="56" rx="12"/>
+      <text class="t" x="26" y="275">열어 봄 → <tspan class="mono">viewed</tspan> 사건</text>
+      <text class="s" x="26" y="296">조회수 · 한 시간 안은 한 번 · 0이면 안 봄</text>
+      <rect class="box up" x="340" y="252" width="310" height="56" rx="12"/>
+      <text class="t" x="356" y="275">hype 올리기 · 내리기 → <tspan class="mono">hype</tspan></text>
+      <text class="s" x="356" y="296">방향마다 3일에 한 번 · 또 누르면 취소</text>
+      <rect class="box up" x="670" y="252" width="320" height="56" rx="12"/>
+      <text class="t" x="686" y="275">같은 URL 또 저장 → <tspan class="mono">resaved</tspan></text>
+      <text class="s" x="686" y="296">마음이 계속 가는 것 · 돌아보기의 신호</text>
     </svg>
   </div>
   <div class="two">
@@ -442,7 +438,6 @@ a{color:var(--accent)}
       "source": "iphone:share",
       "url": "https://www.youtube.com/watch?v=EXAMPLE",
       "note": "(예시) 갈등을 쌓는 순서 설명이 좋았음",
-      "status": "unseen",
       "axes": ["영감"],
       "topics": ["story-craft"],
       "tags": ["강의"],
@@ -452,9 +447,9 @@ a{color:var(--accent)}
       "id": "01JEXAMPLE0000000000000003",
       "kind": "event",
       "ref": "01JEXAMPLE0000000000000001",
-      "type": "status",
-      "change": { "status": "seen" },
-      "note": "(예시) 본 뒤 한 줄"
+      "type": "hype",
+      "change": { "hype": "up" },
+      "note": "(예시) 다시 봐도 자극이 됨"
     }
   ]
 }</pre>
@@ -496,7 +491,7 @@ visibility: private
       <thead><tr><th>공통 필드</th><th>뜻</th><th>필수</th></tr></thead>
       <tbody>
         <tr><td><code>id</code></td><td>기기에서 만드는 ULID · 시간순으로 정렬된다</td><td>✓</td></tr>
-        <tr><td><code>kind</code></td><td>아홉 종류 가운데 하나, 또는 <code>event</code>(사건)</td><td>✓</td></tr>
+        <tr><td><code>kind</code></td><td>여덟 종류 가운데 하나, 또는 <code>event</code>(사건)</td><td>✓</td></tr>
         <tr><td><code>created_at</code></td><td>언제 생긴 기록인지 (시간대 포함)</td><td>✓</td></tr>
         <tr><td><code>source</code></td><td>어디서 왔는지 — <code>iphone:share</code>, <code>sob-vault:sessions/….md</code></td><td>✓</td></tr>
         <tr><td><code>hash</code></td><td>내용 지문 — <b>서버가 계산한다</b>(기기는 보내지 않음). 같은 id인데 지문이 다르면 새 판</td><td></td></tr>
@@ -511,11 +506,11 @@ visibility: private
     <table>
       <thead><tr><th>종류</th><th>묶음</th><th>꼭 있어야 하는 것</th><th>상태</th></tr></thead>
       <tbody>
-        <tr><td><code>bookmark</code></td><td>담기</td><td><code>url</code> — 나머지 메타데이터는 자동</td><td>안 봄 · 봤음 · 다시 볼 것</td></tr>
+        <tr><td><code>bookmark</code></td><td>담기</td><td><code>url</code> — 나머지 메타데이터는 자동</td><td>— (조회수 · hype)</td></tr>
         <tr><td><code>diary</code> · <code>note</code> · <code>conversation</code></td><td>쓰기</td><td><code>body</code></td><td>—</td></tr>
-        <tr><td><code>digest</code></td><td>정리</td><td><code>ref</code>(북마크 id) · <code>body</code> · <code>made_by</code></td><td>깊은 · 얕은</td></tr>
-        <tr><td><code>report</code> · <code>doc</code></td><td>정리</td><td><code>title</code> · <code>body</code> — doc은 고칠 때마다 새 판</td><td>—</td></tr>
-        <tr><td><code>insight</code></td><td>정리</td><td><code>body</code> · <code>sources</code>(근거로 쓴 기록 id들)</td><td>—</td></tr>
+        <tr><td><code>doc</code></td><td>쓰기</td><td><code>title</code> · <code>body</code> — 정본이든 조사 글이든</td><td>—</td></tr>
+        <tr><td><code>digest</code></td><td>엮기</td><td><code>ref</code>(북마크 id) · <code>body</code> · <code>made_by</code> · <code>depth</code>(깊은 · 얕은)</td><td>—</td></tr>
+        <tr><td><code>insight</code></td><td>엮기</td><td><code>body</code> · <code>sources</code>(근거로 쓴 기록 id들)</td><td>—</td></tr>
         <tr><td><code>topic</code></td><td>모으기</td><td><code>title</code> · <code>slug</code>(짧은 이름)</td><td>탐구 중 · 쉼 · 끝남</td></tr>
       </tbody>
     </table>

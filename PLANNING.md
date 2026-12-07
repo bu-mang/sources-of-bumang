@@ -4,6 +4,66 @@
 
 ---
 
+## 2026-12-07 · 종류 여덟 — report를 doc으로 합치고, 묶음은 담기 · 쓰기 · 엮기 · 모으기
+
+**결정** (유저: "그래 report와 doc을 합치자")
+- **report를 doc으로 합친다.** doc은 **제목이 있는 글**이다. 직접 쓰는 정본(목표 · 독서 계획)이든, 조사를 시켜서 받은 글이든. 조사 글인지는 태그나 `source`(`sob-vault:career/…`)로 안다.
+- **묶음을 다시 나눈다.** 담기(bookmark) · 쓰기(diary · note · conversation · doc) · **엮기**(digest · insight — 다른 기록에서 만들어 낸 것) · 모으기(topic).
+- vault-sync 폴더 규칙은 `career/` → **doc**.
+
+**이유**
+- C안 이후로 모든 기록이 고치면 판이 쌓여서 "doc만 판이 쌓인다"는 차이가 사라졌다. 필수 필드도 `title` · `body`로 같다. "새 종류는 필수 필드나 처리 방식이 다를 때만 만든다"는 규칙대로면 합치는 게 맞다.
+- "정리" 묶음에 넷이 있어 헷갈렸다(유저). digest · insight는 다른 기록에서 만들어 낸 것이고 doc은 쓴 글이라, 하는 일대로 묶음을 나눴다.
+
+**상태**: 확정. 규약 · 시험에 반영(12-07). 아직 실제 기록이 없어 `schema` 번호는 1 그대로 둔다.
+
+## 2026-12-07 · 북마크 보기 상태를 없애고 조회수 + hype로
+
+**결정** (유저: "'inspiring' 혹은 'hype'같은 버튼을 만들자" · 규칙은 "B로 할게")
+- **북마크의 상태(안 봄 · 봤음 · 다시 볼 것)를 없앤다.** 상태는 주제에만 남는다.
+- **조회수(자동)**: SoB에서 열면 `viewed` 사건을 저절로 보낸다. 센 때부터 한 시간 안에 다시 연 건 한 번으로 친다. 0이면 안 본 것. 앱 밖(유튜브 앱)에서 본 건 "봤음"을 눌러 `viewed`를 보낸다(MCP도 같다).
+- **hype(손으로) — 규칙 B**: 올리기 · 내리기 두 버튼. 사건 `hype` `{ hype: up | down }`.
+  - 방향마다 **3일에 한 번**. **3일 안에 같은 방향을 또 누르면 방금 것이 취소된다.** 취소된 뒤에 누르면 다시 새로.
+  - 올림과 내림은 따로 센다 — 올린 다음 날 내리면 취소가 아니라 내림.
+  - 0 아래로는 안 내려간다. 0에서 내리면 아무 일도 없다.
+  - 화면은 `hype.up_at` · `down_at`(아직 취소할 수 있는 마지막 누름)과 규약의 `HYPE_WINDOW_MS`로 버튼이 켜졌는지 그린다.
+- **조회 · hype는 나만 남긴다.** 작업자(auto) 기기가 보내면 거절한다. hype는 모든 종류에 누를 수 있다(자극이 된 일기 · 인사이트도 있으니까).
+- 목록 조건: `seen=true|false` · `hyped=true` · `sort=recent|hype|views`(커서도 그 순서로 이어진다).
+
+**이유**
+- "다시 볼 것"은 한 번 표시하면 끝이라, 볼 때마다 다시 자극받는 영상을 셀 수 없다(유저). hype를 3일마다 더할 수 있으면 "여러 번 자극받은 정도"가 쌓인다.
+- 마구 누르는 건 막고(3일에 한 번), 잘못 누른 건 바로 되돌릴 수 있다(3일 안에 또 누르면 취소).
+- 안 봄 / 봤음은 손으로 바꿀 필요 없이 열어 본 기록으로 정해진다.
+- 사건의 시각만 보고 접으므로 늦게 도착한 사건도 결과가 같다(시험으로 확인).
+
+**상태**: 확정. 규약 · 지금 상태(`entry_state`) · 조회에 반영(12-07). 처음 생각한 A안(버튼 하나, 줄이기는 취소로만)은 고르지 않았다.
+
+## 2026-12-07 · 탐구 중인 주제는 몇 개든
+
+**결정** (유저: "탐구상태 제한은 없게 하자")
+- 탐구 중(active)인 주제 수에 제한을 두지 않는다. 기록 하나가 주제 여럿에 속하는 것도 그대로.
+
+**이유**: 탐구 주제는 사이드 프로젝트보다 가볍게 생겼다 사라진다. "🔥는 하나" 같은 집중 규칙은 포트폴리오에만 둔다.
+
+**상태**: 확정.
+
+## 2026-12-07 · 2-b 조회 — 지금 상태는 미리 접어 두고, 검색은 글자 조각, 목록은 커서
+
+**결정** (유저: "다 추천대로 진행해줘")
+- **지금 상태는 사건이 들어올 때 미리 계산해 `entry_state`에 둔다.** 덧대지 않고 **그 기록의 사건 전부를 처음부터 다시 접는다**(같은 트랜잭션). 시각(`created_at`) 순서로 접고, 같으면 id 순.
+  - 상태 · 공개 범위: 가장 늦은 사건. AI는 손대지 않는다.
+  - 축 · 주제 · 태그: **내 값 → 없으면 AI 값 → 없으면 미분류.** 내 값은 내 마지막 사건, 없으면 내가 처음 저장할 때 넣은 값. 내가 빈 목록을 보내면 "없음으로 확정" — AI가 다시 채우지 않는다. AI 값을 "확정"하는 건 같은 값으로 내 사건을 보내는 것.
+  - 다시 저장함 횟수도 여기 센다.
+- **검색은 pg_trgm(글자 조각).** 기본 전문 검색은 한국어 조사를 못 나눈다("장면을" ≠ "장면"). 의미 검색(pgvector)은 나중.
+- **목록은 커서로 나눠 받는다** — (생긴 시각, id) 순서. vault-sync가 옛 파일에 id를 새로 만들어 붙이므로 id 순서만으로는 생긴 순서가 아니다.
+
+**이유**
+- 조회할 때마다 사건을 접으면 "태그가 강의인 것만" 같은 거르기가 느리고 복잡하다.
+- 덧대지 않고 다시 접으면 늦게 도착한 사건(오프라인 휴대폰)도 시각 순서대로 맞게 들어가고, 고치는 길과 다시 만드는 길이 같은 코드가 된다.
+- entries를 revisions로 다시 만들 수 있듯이 entry_state도 events로 다시 만들 수 있다(C안과 같은 결).
+
+**상태**: 확정. 1단계 2-b에서 만든다.
+
 ## 2026-12-07 · DB 기록 구조 — revisions는 장부, entries는 지금 보기 (C안)
 
 **결정** (유저: "좋아. c로 가자")
@@ -51,7 +111,7 @@ revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash �
 
 **결정** (유저: "다 추천대로")
 - **sob-vault 파일 맨 위에 머리말을 붙인다.** 머리말이 없는 파일은 vault-sync가 처음 보낼 때 `id` · `kind` · `created_at`을 만들어 적는다. 본문은 건드리지 않는다.
-- **폴더로 종류를 정한다.** `sessions/` → conversation · `career/` → report · `goals.md` → doc. 머리말에 `kind`를 적으면 그게 이긴다.
+- **폴더로 종류를 정한다.** `sessions/` → conversation · `career/` → report · `goals.md` → doc. 머리말에 `kind`를 적으면 그게 이긴다. *(12-07 갱신: report가 doc으로 합쳐져 `career/` → doc)*
 - **`hash`는 서버가 계산한다.** 규약에서 뺀다. 서버가 정해진 순서로 내용을 모아 계산하고, 같은 id에 hash가 다르면 새 판.
 - **내 것과 AI 것은 따로 남는다.** 분류 사건마다 보낸 기기가 남고, 기기는 `me`(phone · mac · Claude Code 세션) 또는 `auto`(mac-digester)로 등록한다. 지금 상태는 칸마다 **내 값 → 없으면 AI 값 → 없으면 미분류**. AI 값은 화면에서 표시하고, "확정"하면 내 값이 된다.
 - **Claude Code 세션에서 시킨 분류는 "나"로 친다.** 내가 시켜서 한 일이다. 자동 작업자가 알아서 붙인 것만 AI다.
@@ -176,7 +236,7 @@ revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash �
 | 순서 | 만드는 것 | 내용 |
 |---|---|---|
 | 1 ✓ | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 + 시험 29개 + JSON Schema(`schema/ingest-v1.json`). **12-07 끝남** — 이제 규약의 정본은 이 코드다 |
-| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a ✓ (12-07)** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 — NestJS 12 · TS 7 · PostgreSQL 19 · 시험 22개(실제 DB) · **2-b** `GET /entries`(kind · 축 · 주제 · 상태 · 검색어 · 기간) · `GET /entries/:id`와 지금 상태 계산(내 값 → AI 값) · **2-c** 기기별 토큰 인증(해시로 저장, `me` · `auto`) |
+| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a ✓ (12-07)** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 — NestJS 12 · TS 7 · PostgreSQL 19 · 시험 22개(실제 DB) · **2-b ✓ (12-07)** `GET /entries`(kind · 축 · 주제 · 태그 · 상태 · 검색어 · 기간 · 미분류, 커서) · `GET /entries/:id`(요약본 · 사건 기록)와 지금 상태(`entry_state`, 사건을 접어 미리 저장 — 내 값 → AI 값), 검색은 pg_trgm — API 시험 42개 · **2-c** 기기별 토큰 인증(해시로 저장, `me` · `auto`) |
 | 3 | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add` · `sob_search` · `sob_get` · `sob_mark`(event) · `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리). 개인 설정에만 등록 |
 | 4 | `tools/vault-sync` | `sob-vault`의 md → 규약 → `/ingest`. 머리말에 id가 없으면 만들어 파일에 적는다. 주 1회(launchd) + 명시적 요청 |
 | 5 | 배포 · 백업 | EC2에 API 올리기, Cloudflare 뒤 하위 도메인, DB 포트 비공개, 주 1회 암호화 백업 → S3 |
@@ -189,7 +249,7 @@ revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash �
 ```yaml
 # 공통
 id: 01JEXAMPLE0000000000000000   # 기기에서 만드는 ULID
-kind: bookmark                   # bookmark · diary · note · conversation · digest · report · doc · insight · topic
+kind: bookmark                   # bookmark · diary · note · conversation · doc · digest · insight · topic (12-07 report → doc)
 created_at: 2026-12-03T21:10:00+09:00
 source: iphone:share             # 어디서 왔는지 (예: sob-vault:sessions/….md)
 axes: [영감]                     # 목표 · 영감 · 마음 · 생활 · 커리어 (고정)
@@ -200,21 +260,22 @@ visibility: private              # private(기본) · blog
 # bookmark만
 url: https://www.youtube.com/watch?v=EXAMPLE
 note: (왜 저장했는지 한 줄)
-status: unseen                   # unseen · seen · revisit
+# 상태 칸 없음 — 봤는지는 viewed 사건(조회수), 자극은 hype 사건 (12-07)
 # format · 사이트 · 제목 · 채널 · 길이 · 썸네일은 자동으로 채운다
 ```
 
 | 종류 | 묶음 | 꼭 있어야 하는 것 | 상태 |
 |---|---|---|---|
-| bookmark | 담기 | `url` | 안 봄 · 봤음 · 다시 볼 것 |
+| bookmark | 담기 | `url` | — (조회수 · hype) |
 | diary · note · conversation | 쓰기 | `body` | — |
-| digest | 정리 | `ref`(북마크 id) · `body` · `made_by` | 깊은 · 얕은 |
-| report · doc | 정리 | `title` · `body` (doc은 고칠 때마다 새 판) | — |
-| insight | 정리 | `body` · `sources`(근거 기록 id들) | — |
-| topic | 모으기 | `title` · `slug` | 탐구 중 · 쉼 · 끝남 |
+| doc | 쓰기 | `title` · `body` — 정본이든 조사 글이든 | — |
+| digest | 엮기 | `ref`(북마크 id) · `body` · `made_by` · `depth`(깊은 · 얕은) | — |
+| insight | 엮기 | `body` · `sources`(근거 기록 id들) | — |
+| topic | 모으기 | `title` · `slug` | 탐구 중 · 쉼 · 끝남 (몇 개든) |
 
 - `note` · `axes` · `topics` · `tags`는 비워도 된다. 비어 있으면 맥 작업자가 사건으로 채운다("깔때기").
-- 사건(event): `{ id, ref, type, change, note }` — `type`: status · axes · topics · tags · visibility · resaved(다시 저장함) · delete(본문까지 실제로 지움).
+- 사건(event): `{ id, ref, type, change, note }` — `type`: status(주제만) · axes · topics · tags · visibility · resaved(다시 저장함) · viewed(열어 봄) · hype(up · down) · delete(본문까지 실제로 지움).
+- 모든 기록에 조회수와 hype가 붙는다 — 조회 · hype는 나만 남긴다.
 - 서버는 항목마다 **새로 받음 · 이미 있음 · 새 판 · 거절(이유)**을 돌려준다. 기기는 확인받은 것만 "보냄"으로 표시한다.
 - 로컬 md의 머리말은 이 필드 이름을 그대로 쓴다.
 - 계획 문서(시각화): `docs/plan.html`
