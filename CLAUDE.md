@@ -34,7 +34,7 @@
 ```
 sources-of-bumang/
 ├── packages/contract/   # zod 적재 규약 (entry · event · ingest 묶음) — 모든 창구가 공유
-├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest, /entries …
+├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries(2-b) …
 ├── apps/mcp/            # Claude Code용 MCP 서버 — sob_add · sob_search · sob_get · sob_mark · sob_push · sob_digest
 ├── tools/vault-sync/    # sob-vault의 md → 규약 → /ingest (주 1회 + 명시적)
 ├── tools/digester/      # 맥 요약 · 분류 작업자 — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest
@@ -50,6 +50,8 @@ sources-of-bumang/
 - **버전은 다른 레포에 맞추지 않고 최신으로 한다**(유저 12-07). 단 `@types/node`는 맥의 Node 판(24)에 맞춘다.
 - **pnpm 12의 공급망 보호는 켜 둔다** — 나온 지 하루 안 된 패키지는 설치하지 않고, 의존성의 설치 스크립트는 `pnpm-workspace.yaml`의 `allowBuilds`에서 하나씩 정한다(지금: `esbuild: false` — 바이너리는 플랫폼 패키지로 이미 깔린다).
 - 명령: `pnpm test` · `pnpm typecheck` · `pnpm build` · `pnpm --filter @sob/contract schema:export`(JSON Schema 다시 만들기 — 규약을 고치면 같이 커밋).
+- API · DB: `pnpm db:up`(Docker로 PostgreSQL 19, 127.0.0.1:5435 — 개발 DB `sob`, 시험 DB `sob_test`) · `pnpm db:migrate` · `pnpm api:start`(127.0.0.1:3400). 비밀번호는 `apps/api/.env`(커밋 안 함, `.env.example` 참고). API 시험은 DB가 떠 있어야 돈다.
+- 표를 바꾸면 `pnpm --filter @sob/api db:generate`로 마이그레이션을 만들어 같이 커밋한다(`apps/api/drizzle/`).
 
 ## 일하는 법
 

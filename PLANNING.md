@@ -176,7 +176,7 @@ revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash �
 | 순서 | 만드는 것 | 내용 |
 |---|---|---|
 | 1 ✓ | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 + 시험 29개 + JSON Schema(`schema/ingest-v1.json`). **12-07 끝남** — 이제 규약의 정본은 이 코드다 |
-| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 · **2-b** `GET /entries`(kind · 축 · 주제 · 상태 · 검색어 · 기간) · `GET /entries/:id`와 지금 상태 계산(내 값 → AI 값) · **2-c** 기기별 토큰 인증(해시로 저장, `me` · `auto`) |
+| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a ✓ (12-07)** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 — NestJS 12 · TS 7 · PostgreSQL 19 · 시험 22개(실제 DB) · **2-b** `GET /entries`(kind · 축 · 주제 · 상태 · 검색어 · 기간) · `GET /entries/:id`와 지금 상태 계산(내 값 → AI 값) · **2-c** 기기별 토큰 인증(해시로 저장, `me` · `auto`) |
 | 3 | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add` · `sob_search` · `sob_get` · `sob_mark`(event) · `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리). 개인 설정에만 등록 |
 | 4 | `tools/vault-sync` | `sob-vault`의 md → 규약 → `/ingest`. 머리말에 id가 없으면 만들어 파일에 적는다. 주 1회(launchd) + 명시적 요청 |
 | 5 | 배포 · 백업 | EC2에 API 올리기, Cloudflare 뒤 하위 도메인, DB 포트 비공개, 주 1회 암호화 백업 → S3 |
