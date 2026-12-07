@@ -9,6 +9,10 @@
   "scripts": {
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
-    "test": "pnpm -r run test"
+    "test": "pnpm -r run test",
+    "db:up": "pnpm --filter @sob/api db:up",
+    "db:down": "pnpm --filter @sob/api db:down",
+    "db:migrate": "pnpm --filter @sob/api db:migrate",
+    "api:start": "pnpm --filter @sob/api start"
   }
 }

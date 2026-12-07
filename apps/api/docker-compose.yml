@@ -1,0 +1,21 @@
+# SoB 로컬 PostgreSQL — 맥 안에서만(127.0.0.1:5435). 운영 DB는 5번(EC2)에서 따로 정한다.
+name: sob
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: sob
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?apps/api/.env에 POSTGRES_PASSWORD가 필요함}
+      POSTGRES_DB: sob
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - sob-db:/var/lib/postgresql
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sob -d sob"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  sob-db:
