@@ -14,6 +14,7 @@
     "db:down": "pnpm --filter @sob/api db:down",
     "db:migrate": "pnpm --filter @sob/api db:migrate",
     "api:start": "pnpm --filter @sob/api start",
-    "auth": "pnpm --filter @sob/api auth"
+    "auth": "pnpm --filter @sob/api auth",
+    "mcp": "pnpm --filter @sob/mcp cli"
   }
 }
