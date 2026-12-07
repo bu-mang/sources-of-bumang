@@ -95,6 +95,8 @@ export const IngestResult = z.strictObject({
   result: z.enum(INGEST_RESULTS),
   /** 거절일 때만 */
   reason: z.string().optional(),
+  /** 다른 기록으로 합쳐졌을 때 그 기록의 id — 예: 같은 URL을 다시 저장하면 기존 북마크로 합쳐진다(이미 있음) */
+  ref: Ulid.optional(),
 });
 export type IngestResult = z.output<typeof IngestResult>;
 

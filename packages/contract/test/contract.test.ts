@@ -223,3 +223,19 @@ describe("묶음 겉", () => {
     expect(checked.items.map((i) => i.id)).toEqual([BOOKMARK_ID, "01JFB3M7Q2K8X5N4R6T9V0W1Z0"]);
   });
 });
+
+describe("ULID 만들기", () => {
+  it("규약의 ULID 형식에 맞고, 시각을 되읽을 수 있다", async () => {
+    const { newUlid, ulidTime, Ulid } = await import("../src/index.js");
+    const at = Date.UTC(2026, 11, 7, 0, 0, 0);
+    const id = newUlid(at);
+    expect(Ulid.safeParse(id).success).toBe(true);
+    expect(ulidTime(id)).toBe(at);
+    expect(newUlid(at)).not.toBe(id);
+  });
+
+  it("나중에 만든 id가 사전순으로 뒤에 온다", async () => {
+    const { newUlid } = await import("../src/index.js");
+    expect(newUlid(1_000) < newUlid(2_000)).toBe(true);
+  });
+});
