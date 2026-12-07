@@ -53,7 +53,7 @@ describe("지어낸 예시 묶음", () => {
     if (checked.ok) expect(checked.items.every((i) => i.ok)).toBe(true);
   });
 
-  it("종류 아홉과 사건 일곱을 빠짐없이 담고 있다", () => {
+  it("종류 여덟과 사건 아홉을 빠짐없이 담고 있다", () => {
     const items = allItems();
     const kinds = new Set(items.map((i) => i.kind));
     for (const kind of KINDS) expect(kinds, kind).toContain(kind);
@@ -72,11 +72,11 @@ describe("깔때기 — 비워도 된다", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("기본값: 북마크는 안 봄, 공개 범위는 private, 주제는 탐구 중", () => {
+  it("기본값: 공개 범위는 private, 주제는 탐구 중 — 북마크에는 상태 칸이 없다", () => {
     const result = checkOne(bookmark);
     if (!result.ok || result.item.kind !== "bookmark") throw new Error("북마크여야 함");
-    expect(result.item.status).toBe("unseen");
     expect(result.item.visibility).toBe("private");
+    expect(rejectedReason({ ...bookmark, status: "unseen" })).toContain("status");
 
     const topic = checkOne({
       id: "01JFB8D6E8F0G2H4J6K8M0N2P8",
@@ -161,15 +161,30 @@ describe("거절 — 이유를 한국어로 돌려준다", () => {
     expect(rejectedReason(digest)).toMatch(/^ref:/);
   });
 
-  it("리포트에 제목이 없으면", () => {
-    const report = {
+  it("문서에 제목이 없으면", () => {
+    const doc = {
       id: "01JFB8D6E8F0G2H4J6K8M0N2P5",
-      kind: "report",
+      kind: "doc",
       created_at: "2026-12-07T21:52:00+09:00",
       source: "sob-vault:career/example.md",
       body: "본문",
     };
-    expect(rejectedReason(report)).toMatch(/^title:/);
+    expect(rejectedReason(doc)).toMatch(/^title:/);
+  });
+
+  it("report는 doc으로 합쳐져 이제 없는 종류", () => {
+    expect(rejectedReason({ id: "01JFB8D6E8F0G2H4J6K8M0N2P5", kind: "report", created_at: "2026-12-07T21:52:00+09:00", source: "x", title: "t", body: "b" })).toContain("kind");
+  });
+
+  it("상태 사건은 주제의 상태만 — 봤음(seen)은 viewed 사건으로", () => {
+    const status = { id: "01JFB6B4C6D8E0F2G4H6J8K0M4", kind: "event", ref: BOOKMARK_ID, created_at: "2026-12-07T13:05:41+09:00", type: "status", change: { status: "seen" } };
+    expect(rejectedReason(status)).toMatch(/^change\.status:/);
+  });
+
+  it("hype는 up · down만", () => {
+    const hype = { id: "01JFB6B4C6D8E0F2G4H6J8K0M4", kind: "event", ref: BOOKMARK_ID, created_at: "2026-12-07T13:05:41+09:00", type: "hype", change: { hype: "double" } };
+    expect(rejectedReason(hype)).toMatch(/^change\.hype:/);
+    expect(checkOne({ ...hype, change: { hype: "down" } }).ok).toBe(true);
   });
 
   it("사건의 type과 change가 어긋나면", () => {
@@ -237,5 +252,29 @@ describe("ULID 만들기", () => {
   it("나중에 만든 id가 사전순으로 뒤에 온다", async () => {
     const { newUlid } = await import("../src/index.js");
     expect(newUlid(1_000) < newUlid(2_000)).toBe(true);
+  });
+});
+
+describe("읽기 규약 — 목록 조건", () => {
+  it("주소 문자열을 읽는다 — 종류 여럿, 참/거짓, 숫자", async () => {
+    const { parseListQuery } = await import("../src/index.js");
+    const parsed = parseListQuery({ kind: "bookmark,diary", unclassified: "true", limit: "10", tag: "강의" });
+    expect(parsed).toEqual({ ok: true, query: { kind: ["bookmark", "diary"], unclassified: true, limit: 10, tag: "강의", sort: "recent" } });
+  });
+
+  it("틀리면 한국어 이유", async () => {
+    const { parseListQuery } = await import("../src/index.js");
+    const parsed = parseListQuery({ kind: "video", limit: "0", axis: "건강" });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.reason).toContain("kind.0");
+      expect(parsed.reason).toContain("limit");
+      expect(parsed.reason).toContain("axis");
+    }
+  });
+
+  it("모르는 조건은 거절", async () => {
+    const { parseListQuery } = await import("../src/index.js");
+    expect(parseListQuery({ tags: "강의" }).ok).toBe(false);
   });
 });

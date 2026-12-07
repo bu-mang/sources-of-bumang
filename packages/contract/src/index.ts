@@ -5,3 +5,4 @@ export * from "./entry.js";
 export * from "./event.js";
 export * from "./envelope.js";
 export * from "./ulid.js";
+export * from "./read.js";

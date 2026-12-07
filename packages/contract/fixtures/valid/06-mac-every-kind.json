@@ -22,7 +22,7 @@
     },
     {
       "id": "01JFB8D6E8F0G2H4J6K8M0N2P5",
-      "kind": "report",
+      "kind": "doc",
       "created_at": "2026-12-07T21:52:00+09:00",
       "source": "sob-vault:career/2026-12-07-example-report.md",
       "title": "PostgreSQL 전문 검색 정리",
@@ -72,6 +72,15 @@
       "created_at": "2026-12-07T21:56:00+09:00",
       "type": "resaved",
       "note": "다시 봐도 좋아서"
+    },
+    {
+      "id": "01JFB8D6E8F0G2H4J6K8M0N2PD",
+      "kind": "event",
+      "ref": "01JFB8D6E8F0G2H4J6K8M0N2P8",
+      "created_at": "2026-12-07T21:56:30+09:00",
+      "type": "status",
+      "change": { "status": "paused" },
+      "note": "연말이라 잠깐 쉼"
     },
     {
       "id": "01JFB8D6E8F0G2H4J6K8M0N2PB",

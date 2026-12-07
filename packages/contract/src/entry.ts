@@ -1,4 +1,4 @@
-// 기록(entry) — 종류 아홉. 종류마다 꼭 있어야 하는 필드가 다르다.
+// 기록(entry) — 종류 여덟. 종류마다 꼭 있어야 하는 필드가 다르다.
 import { z } from "zod";
 import { AxesList, HttpUrl, Slug, TagsList, Timestamp, TopicsList, Ulid, Visibility } from "./primitives.js";
 
@@ -24,16 +24,15 @@ const Common = z.strictObject({
 
 // ── 담기 ──────────────────────────────────────────────
 
-export const BOOKMARK_STATUSES = ["unseen", "seen", "revisit"] as const;
-export const BookmarkStatus = z.enum(BOOKMARK_STATUSES);
-
-/** 북마크. URL만 있으면 된다. 제목 · 채널 · 길이 · 썸네일은 서버가 채운다. */
+/**
+ * 북마크. URL만 있으면 된다. 제목 · 채널 · 길이 · 썸네일은 서버가 채운다.
+ * 상태 칸은 없다 — 봤는지는 조회수(viewed 사건)로, 자극이 됐는지는 hype 사건으로 센다(12-07 결정).
+ */
 export const Bookmark = Common.extend({
   kind: z.literal("bookmark"),
   url: HttpUrl,
   /** 왜 저장했는지. 나만 쓴다 — AI는 채우지 않는다. */
   note: z.string().min(1).max(2000).optional(),
-  status: BookmarkStatus.default("unseen"),
 });
 
 // ── 쓰기 ──────────────────────────────────────────────
@@ -43,7 +42,13 @@ export const Note = Common.extend({ kind: z.literal("note"), body: Body });
 /** AI 대화 기록 · 상담 기록 */
 export const Conversation = Common.extend({ kind: z.literal("conversation"), body: Body });
 
-// ── 정리 ──────────────────────────────────────────────
+/**
+ * 제목이 있는 글 — 직접 쓰는 정본(목표 · 독서 계획)이든, 조사를 시켜서 받은 글이든.
+ * 같은 id로 다시 보내면 새 판이 된다. (12-07 report를 여기로 합침)
+ */
+export const Doc = Common.extend({ kind: z.literal("doc"), title: Title, body: Body });
+
+// ── 엮기 — 다른 기록에서 만들어 낸 것 ─────────────────────
 
 export const DIGEST_DEPTHS = ["deep", "shallow"] as const;
 
@@ -57,12 +62,7 @@ export const Digest = Common.extend({
   depth: z.enum(DIGEST_DEPTHS),
 });
 
-export const Report = Common.extend({ kind: z.literal("report"), title: Title, body: Body });
-
-/** 고쳐 쓰는 문서(목표 같은 정본). 같은 id로 다시 보내면 새 판이 된다. */
-export const Doc = Common.extend({ kind: z.literal("doc"), title: Title, body: Body });
-
-/** 인사이트. 어느 기록에서 나왔는지(sources)를 꼭 단다. */
+/** 인사이트. 내 기록 여럿을 엮어 나온 깨달음 — 어느 기록에서 나왔는지(sources)를 꼭 단다. */
 export const Insight = Common.extend({
   kind: z.literal("insight"),
   body: Body,
@@ -89,9 +89,8 @@ export const Entry = z.discriminatedUnion("kind", [
   Diary,
   Note,
   Conversation,
-  Digest,
-  Report,
   Doc,
+  Digest,
   Insight,
   Topic,
 ]);
@@ -105,9 +104,8 @@ export const KINDS = [
   "diary",
   "note",
   "conversation",
-  "digest",
-  "report",
   "doc",
+  "digest",
   "insight",
   "topic",
 ] as const satisfies readonly Kind[];
@@ -118,9 +116,8 @@ export const KIND_GROUP = {
   diary: "쓰기",
   note: "쓰기",
   conversation: "쓰기",
-  digest: "정리",
-  report: "정리",
-  doc: "정리",
-  insight: "정리",
+  doc: "쓰기",
+  digest: "엮기",
+  insight: "엮기",
   topic: "모으기",
 } as const satisfies Record<Kind, string>;
