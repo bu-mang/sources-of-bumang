@@ -25,7 +25,8 @@
 
 - **이 레포는 GitHub 공개다.** 실제 기록을 넣지 않는다. 시험 데이터는 지어낸 것만 쓴다. 실제 기록은 `sob-vault/`(비공개)와 DB에만 있다.
 - `.env`, 토큰, 기기 키, DB 덤프는 커밋하지 않는다. 커밋 전에 비밀 점검을 한다.
-- 개인 기록을 읽는 MCP 서버는 **개인 설정 세션**(`~/.claude-personal`)에만 연결한다. 회사 계정이 쓰는 `~/.claude`에는 등록하지 않는다.
+- 개인 기록을 읽는 MCP 서버는 **개인 설정 세션**(`~/.claude-personal`)에만 연결한다. 회사 계정이 쓰는 `~/.claude`에는 등록하지 않는다. bumang-workspace(`~/Work/private`) 전체가 `.envrc`로 개인 설정을 쓴다(12-07).
+- MCP 로그인은 **유저가 터미널에서 직접**(`pnpm mcp login`) 한다. 비밀번호를 Claude 대화에 넣지 않는다. 토큰은 맥 키체인에만 둔다.
 - **요약 · 분류 작업자는 Claude Code를 도구를 전부 끈 채**(`claude -p --tools ""`, 개인 설정, `--bare`) 돌린다. 요약할 글은 남이 쓴 것이라 그 안의 지시를 따르게 두지 않는다. 원문 가져오기와 DB 쓰기는 코드가 한다.
 - 서버: DB는 블로그와 데이터베이스 · 역할을 나눈다. DB 포트는 밖에 열지 않는다. API는 나 한 사람만 쓴다 — 내 아이디 · 비밀번호로 로그인한 기기마다 세션, 로그인은 허용한 지역에서만. 백업은 암호화한다.
 
@@ -35,7 +36,7 @@
 sources-of-bumang/
 ├── packages/contract/   # zod 적재 규약 (entry · event · ingest 묶음) — 모든 창구가 공유
 ├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries · /entries/:id(2-b ✓), /auth 로그인 · 세션(2-c ✓)
-├── apps/mcp/            # Claude Code용 MCP 서버 — sob_add · sob_search · sob_get · sob_mark · sob_push · sob_digest
+├── apps/mcp/            # Claude Code용 MCP 서버(3 ✓) — sob_add · sob_search · sob_get · sob_mark (sob_push · sob_digest는 4 · 6번에서)
 ├── tools/vault-sync/    # sob-vault의 md → 규약 → /ingest (주 1회 + 명시적)
 ├── tools/digester/      # 맥 요약 · 분류 작업자 — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest
 ├── apps/mobile/         # (2단계) Expo — 공유 시트로 링크·영상 바로 올리기, 일기, 안 본 목록
@@ -44,7 +45,7 @@ sources-of-bumang/
 
 ## 스택 · 포트
 
-- pnpm 모노레포 · TypeScript strict · NestJS + Drizzle + PostgreSQL · zod · MCP(TypeScript SDK) · 다음 단계에 Expo, Next(블로그).
+- pnpm 모노레포 · TypeScript strict · NestJS + Drizzle + PostgreSQL · zod · MCP(공식 TypeScript SDK v2 `@modelcontextprotocol/server`) · 다음 단계에 Expo, Next(블로그).
 - 로컬 포트: API **3400** / PostgreSQL **5435** (루트 포트 레지스트리와 같게).
 - 버전(12-07): Node 24 · pnpm 12.26 · TypeScript 7 · zod 4.6 · vitest 5. 패키지는 CommonJS로 빌드(`module: nodenext`, 상대 import에 `.js`).
 - **버전은 다른 레포에 맞추지 않고 최신으로 한다**(유저 12-07). 단 `@types/node`는 맥의 Node 판(24)에 맞춘다.
@@ -53,6 +54,7 @@ sources-of-bumang/
 - API · DB: `pnpm db:up`(Docker로 PostgreSQL 19, 127.0.0.1:5435 — 개발 DB `sob`, 시험 DB `sob_test`) · `pnpm db:migrate` · `pnpm api:start`(127.0.0.1:3400). 비밀번호는 `apps/api/.env`(커밋 안 함, `.env.example` 참고). API 시험은 DB가 떠 있어야 돈다.
 - 표를 바꾸면 `pnpm --filter @sob/api db:generate`로 마이그레이션을 만들어 같이 커밋한다(`apps/api/drizzle/`).
 - 인증: 모든 길은 세션이 있어야 한다(`/health` · `/auth/login`만 열림). 계정 · 지역 스위치 · 세션은 서버 명령 `pnpm auth set-password` · `pnpm auth policy [kr | open [시간] | allowlist <IP·대역> …]` · `pnpm auth sessions` · `pnpm auth revoke <세션 id | 기기>` · `pnpm auth bans` · `pnpm auth unban <IP>`(5번 틀린 IP의 밴 풀기) · `pnpm auth unlock`(계정 전체 잠금 풀기) · `pnpm auth log [줄 수]`(감사 로그). 비밀번호는 시험에도 지어낸 것만 쓴다.
+- MCP: `pnpm mcp login` · `pnpm mcp status` · `pnpm mcp logout`(토큰은 맥 키체인, `SOB_API_URL`로 다른 API). Claude Code에는 개인 설정에 `sob`로 등록돼 있다(`node apps/mcp/dist/main.js` — MCP 코드를 바꾸면 `pnpm build` 뒤 세션을 다시 켠다). API가 떠 있어야 한다(5번 배포 전엔 `pnpm api:start`).
 
 ## 일하는 법
 

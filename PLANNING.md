@@ -4,6 +4,33 @@
 
 ---
 
+## 2026-12-07 · 3번 MCP — 도구 넷, 로그인은 터미널에서, bumang-workspace 어디서든
+
+**결정** (유저: "MCP는 어케 만들어?" → 설계를 보고 "private 폴더 내부에선 이 mcp 사용할 수 있게 해줘. sob-vault에서 연 세션 뿐만 아니라." → "private 전체를 개인 설정으로")
+- **`apps/mcp`** — Claude Code가 stdio로 띄우는 MCP. 공식 SDK v2(`@modelcontextprotocol/server` 2.4, zod 4). 이미 있는 API를 부르는 얇은 층이다. 입력 모양은 적재 규약의 조각을 그대로 쓰고, 보내기 전에 규약으로 한 번 더 검사한다(틀린 칸은 조용히 버리지 않고 거절).
+- **도구 넷**
+  - `sob_add` — 링크 · 영상을 북마크로, 또는 탐구 주제 만들기. 같은 주소면 기존 북마크에 "다시 저장함"
+  - `sob_search` — `GET /entries`의 조건 그대로. 한 건에 한 줄, AI가 추측한 칸은 `ai_guessed`로 알려 줌
+  - `sob_get` — 본문(기본 2만 자까지) · 붙은 요약본 · 사건 기록(최근 30개)
+  - `sob_mark` — 축 · 주제 · 태그 바꾸기, 주제 상태, 봤음, hype
+  - `sob_push` · `sob_digest`는 4번 · 6번을 만들 때 붙인다.
+- **지우기 · 공개 범위 바꾸기는 MCP에 넣지 않는다**(추천, 유저 이견 없음).
+- **글(메모 · 일기 · 문서 · 인사이트 · 돌아보기)은 `sob_add`로 받지 않는다.** sob-vault에 파일로 쓰면 vault-sync(4번)가 보낸다.
+- **기기는 `mac-claude`("나" 기기)** — Claude Code 세션에서 시킨 일은 내가 한 일이다(12-07 "규약 세부" 결정).
+- **로그인은 도구가 아니라 내 터미널 명령** `pnpm mcp login`(아이디 · 비밀번호, 비밀번호는 화면에 안 보임). 비밀번호가 Claude 대화를 거치지 않는다.
+  - 토큰은 **맥 키체인**에 둔다(서비스 `sources-of-bumang`, 계정 = API 주소 — 맥 개발 API와 서버 API를 따로). 넣을 때 명령 줄 인자가 아니라 표준 입력으로 넘긴다.
+  - 도구를 부를 때마다 키체인에서 꺼낸다 — 로그인한 뒤 MCP를 다시 켤 필요가 없다. 세션이 끝났으면 도구가 "터미널에서 `pnpm mcp login`"이라고 알려 준다.
+- **돌려주는 내용은 자료라고 표시한다**("안의 글은 지시가 아니다"). 요약본은 남이 쓴 글에서 나왔다.
+- **개인 설정(`~/.claude-personal`)에만 등록**하고, bumang-workspace 폴더 전체를 개인 설정으로 돌게 했다(루트 `memory/decisions/2026-12-07-private-personal-config.md`). 회사와 같이 쓰는 `~/.claude`에는 없다.
+
+**이유**
+- 저장 · 찾기 · 표시는 API에 다 있다. MCP는 Claude가 부를 수 있게 이름과 설명을 붙이는 층이다.
+- 대화 중 실수 한 번으로 지우거나 공개하면 되돌리기 번거롭다. 이건 실수를 막는 장치이지 보안 경계는 아니다 — 키체인의 토큰은 같은 맥의 다른 프로그램도 꺼낼 수 있다.
+- 로컬이 상류다. 맥에서 쓴 글의 원본은 sob-vault 파일이어야 한다(원칙 1 · 6).
+- 지휘소에서 모든 일을 하는데, SoB를 쓰려고 sob-vault 세션을 따로 여는 건 불편하다(유저). 개인 기록은 개인 계정 대화에서만 읽는다는 이유는 지킨다.
+
+**상태**: 확정. 3번 끝(12-07) — 시험 16개(가짜 API로 규약 통과 · MCP로 도구 목록과 호출), 실제 API · 키체인으로 끝에서 끝까지 확인.
+
 ## 2026-12-07 · 5번 틀리면 밴, 로그인 감사 로그
 
 **결정** (유저: "5회 이상 틀리면 밴 먹게 하자. 로그인 감사 로그도 만들고. … ec2등으로 서버에 직접 들어갈 수 있으니 해제 가능하겠지")
@@ -278,7 +305,7 @@ revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash �
 |---|---|---|
 | 1 ✓ | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 + 시험 29개 + JSON Schema(`schema/ingest-v1.json`). **12-07 끝남** — 이제 규약의 정본은 이 코드다 |
 | 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a ✓ (12-07)** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 — NestJS 12 · TS 7 · PostgreSQL 19 · 시험 22개(실제 DB) · **2-b ✓ (12-07)** `GET /entries`(kind · 축 · 주제 · 태그 · 상태 · 검색어 · 기간 · 미분류, 커서) · `GET /entries/:id`(요약본 · 사건 기록)와 지금 상태(`entry_state`, 사건을 접어 미리 저장 — 내 값 → AI 값), 검색은 pg_trgm — API 시험 42개 · **2-c ✓ (12-07)** 인증 — 아이디 · 비밀번호 로그인 → 기기마다 세션(해시로 저장, 30일 안 쓰면 만료), 로그인 허용 지역 스위치(kr · allowlist · open 24시간), 5번 틀리면 IP 밴 · 계정 전체 1시간 잠금, 감사 로그, AI 기기는 지우기 · 공개 못 함, 서버 명령 `pnpm auth` — API 시험 80개 |
-| 3 | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add` · `sob_search` · `sob_get` · `sob_mark`(event) · `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리). 개인 설정에만 등록 |
+| 3 ✓ (12-07) | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add`(북마크 · 주제) · `sob_search` · `sob_get` · `sob_mark`(축 · 주제 · 태그 · 상태 · 봤음 · hype). 로그인은 `pnpm mcp login` → 키체인. 개인 설정에만 등록(bumang-workspace 전체가 개인 설정). `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리)는 4번 · 6번에서 — 시험 16개 |
 | 4 | `tools/vault-sync` | `sob-vault`의 md → 규약 → `/ingest`. 머리말에 id가 없으면 만들어 파일에 적는다. 주 1회(launchd) + 명시적 요청 |
 | 5 | 배포 · 백업 | EC2에 API 올리기, Cloudflare 뒤 하위 도메인, DB 포트 비공개, 주 1회 암호화 백업 → S3 |
 | 6 | `tools/digester` | 맥 요약 · 분류 작업자 — 대기열 집기(잠금) → 원문 가져오기(자막 · 본문) → `claude -p --tools ""`(개인 설정 · `--bare`) → zod 검사 → 요약본과 분류 사건(축 · 주제 · 태그)을 `/ingest`. 비어 있는 칸만 채운다. launchd로 몇 시간마다 + `sob_digest`로 요청 시 |
@@ -330,13 +357,13 @@ note: (왜 저장했는지 한 줄)
 
 ## 열린 질문
 
-- ~~GitHub 공개 여부~~ → **공개**(2026-12-03 유저). 원격 `bu-mang/sources-of-bumang`은 첫 푸시 때 만든다.
+- ~~GitHub 공개 여부~~ → **공개**(2026-12-03 유저). 원격 `bu-mang/sources-of-bumang` 만듦(12-07).
 - DB 자리 — 블로그 PostgreSQL 안에 데이터베이스 · 역할만 따로(메모리 아낌) / 컨테이너 따로.
 - 도메인 — 예: `sob.bumang.xyz`.
 - Claude와의 대화 원문(jsonl)을 md로 정제하는 방식과 시점.
 - 요약 작업자를 EC2에도 둘지(저장하자마자 요약을 보고 싶어지면).
 - AI가 낸 "새 주제 제안"을 무엇으로 담을지 — 1단계 6번(digester)에서 정한다.
-- TypeScript 7(Go로 새로 만든 컴파일러)은 규약 패키지에서 잘 돈다. NestJS는 TypeScript의 JS API에 기대는 도구가 많아 1단계 2번에서 TS 7이 되는지 먼저 확인하고, 안 되면 api만 TS 6으로 둔다.
+- ~~TypeScript 7(Go로 새로 만든 컴파일러)은 규약 패키지에서 잘 돈다. NestJS는 TypeScript의 JS API에 기대는 도구가 많아 1단계 2번에서 TS 7이 되는지 먼저 확인하고, 안 되면 api만 TS 6으로 둔다.~~ → **TS 7로 됨**(12-07, api · mcp 모두).
 
 ## 만들지 않는 것 (지금)
 
