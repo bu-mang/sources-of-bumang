@@ -1,8 +1,6 @@
 // POST /ingest의 본체 — Nest에 기대지 않는 순수 함수라 실제 DB에 대고 바로 시험한다.
 // 저장 규칙(C안): revisions에 판을 INSERT하고 entries를 지금 판으로 맞춘다. 항목마다 트랜잭션 하나.
 import {
-  BOOKMARK_STATUSES,
-  TOPIC_STATUSES,
   checkEnvelope,
   type Entry,
   type Event,
@@ -13,6 +11,7 @@ import {
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db, Tx } from "../db/client.js";
 import { devices, digestJobs, entries, events, revisions, sourceTexts } from "../db/schema.js";
+import { refreshState } from "../state/refresh.js";
 import { contentHash } from "./hash.js";
 import { urlKey } from "./url-key.js";
 
@@ -112,6 +111,7 @@ async function applyEntry(tx: Tx, item: Entry, device: Device): Promise<Outcome>
       firstDevice: device.id,
     });
     await tx.insert(revisions).values({ entryId: item.id, rev: 1, ...content, hash, device: device.id });
+    await refreshState(tx, item.id);
     await enqueueJobs(tx, item, device);
     return { result: "created" };
   }
@@ -123,6 +123,8 @@ async function applyEntry(tx: Tx, item: Entry, device: Device): Promise<Outcome>
   const rev = existing.rev + 1;
   await tx.insert(revisions).values({ entryId: item.id, rev, ...content, hash, device: device.id });
   await tx.update(entries).set({ ...content, hash, urlKey: key, rev }).where(eq(entries.id, item.id));
+  // 처음 넣은 축 · 주제 · 태그가 바뀌었을 수 있다
+  await refreshState(tx, item.id);
   return { result: "revised" };
 }
 
@@ -155,6 +157,7 @@ async function mergeIntoSameUrl(
       device: device.id,
       createdAt: new Date(item.created_at),
     });
+    await refreshState(tx, same.id);
   }
   return { result: "exists", ref: same.id };
 }
@@ -189,20 +192,20 @@ async function applyEvent(tx: Tx, event: Event, device: Device): Promise<Outcome
   if (!target) throw new Rejection("가리키는 기록(ref)이 없음 — 기록을 먼저 보내 주세요");
   if (target.deletedAt) throw new Rejection("지워진 기록에는 사건을 남길 수 없음");
 
-  if (event.type === "status") {
-    const allowed: readonly string[] | null =
-      target.kind === "bookmark" ? BOOKMARK_STATUSES : target.kind === "topic" ? TOPIC_STATUSES : null;
-    if (!allowed) throw new Rejection(`${target.kind}에는 상태가 없음`);
-    if (!allowed.includes(event.change.status)) {
-      throw new Rejection(`${target.kind}의 상태는 ${allowed.join(" · ")} 중 하나`);
-    }
+  if (event.type === "status" && target.kind !== "topic") {
+    throw new Rejection(`${target.kind}에는 상태가 없음 — 상태는 주제(topic)에만, 봤는지는 viewed 사건으로`);
+  }
+  if ((event.type === "viewed" || event.type === "hype") && device.actor !== "me") {
+    throw new Rejection(`${event.type}는 나만 보낼 수 있음 — 작업자(${device.id})는 못 보냄`);
   }
   if (event.type === "resaved" && target.kind !== "bookmark") throw new Rejection("resaved는 북마크에만");
 
   if (event.type === "delete") {
-    await purge(tx, event.ref);
+    const purged = await purge(tx, event.ref);
     // 지우기는 "남는 건 id뿐"이라 사건의 메모도 남기지 않는다.
     await tx.insert(events).values({ id: event.id, ref: event.ref, type: "delete", change: {}, note: null, device: device.id, createdAt: new Date(event.created_at) });
+    // 지우기 사건까지 들어간 뒤에 접어야 다시 접은 결과와 같다.
+    for (const target of purged) await refreshState(tx, target);
     return { result: "created" };
   }
 
@@ -215,6 +218,7 @@ async function applyEvent(tx: Tx, event: Event, device: Device): Promise<Outcome
     device: device.id,
     createdAt: new Date(event.created_at),
   });
+  await refreshState(tx, event.ref);
   return { result: "created" };
 }
 
@@ -222,7 +226,7 @@ async function applyEvent(tx: Tx, event: Event, device: Device): Promise<Outcome
  * 실제로 지운다 — 지금 보기와 장부의 본문, 원문, 사건의 메모와 바뀐 값, 열린 일감.
  * 그 북마크의 요약본(digest)도 같이 지운다. 남는 건 id · 종류 · 판 번호 · 지문뿐이다.
  */
-async function purge(tx: Tx, id: string): Promise<void> {
+async function purge(tx: Tx, id: string): Promise<string[]> {
   const digests = await tx
     .select({ id: entries.id })
     .from(entries)
@@ -238,4 +242,5 @@ async function purge(tx: Tx, id: string): Promise<void> {
     .update(digestJobs)
     .set({ state: "canceled", updatedAt: new Date() })
     .where(and(inArray(digestJobs.entryId, ids), inArray(digestJobs.state, ["queued", "taken"])));
+  return ids;
 }

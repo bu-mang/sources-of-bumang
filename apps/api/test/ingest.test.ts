@@ -17,7 +17,7 @@ const ALL = [
   "02-vault-conversation.json",
   "03-phone-diary.json",
   "04-digester-digest-and-funnel.json",
-  "05-phone-event-seen.json",
+  "05-phone-viewed-and-hype.json",
   "06-mac-every-kind.json",
 ];
 
@@ -152,21 +152,28 @@ describe("사건 검사", () => {
   });
 
   it("가리키는 기록이 없으면 거절", async () => {
-    const [r] = (await send(event({ ref: BOOKMARK, type: "status", change: { status: "seen" } }))).results;
+    const [r] = (await send(event({ ref: BOOKMARK, type: "viewed" }))).results;
     expect(r?.reason).toContain("가리키는 기록(ref)이 없음");
   });
 
-  it("북마크에 주제의 상태(active)는 거절", async () => {
+  it("상태는 주제에만 — 북마크 · 일기에는 없다", async () => {
     await send(fixture("01-phone-bookmark.json"));
-    const [r] = (await send(event({ ref: BOOKMARK, type: "status", change: { status: "active" } }))).results;
-    expect(r?.reason).toContain("bookmark의 상태는 unseen · seen · revisit");
+    await send(fixture("03-phone-diary.json"));
+    const [b] = (await send(event({ ref: BOOKMARK, type: "status", change: { status: "paused" } }))).results;
+    expect(b?.reason).toContain("bookmark에는 상태가 없음");
+    const [d] = (await send(event({ id: "01JFC1B1B1B1B1B1B1B1B1B1B2", ref: "01JFB5N3P5Q7R9S1T3V5W7X9Y1", type: "status", change: { status: "paused" } })))
+      .results;
+    expect(d?.reason).toContain("diary에는 상태가 없음");
   });
 
-  it("일기에는 상태가 없다", async () => {
+  it("조회 · hype는 나만 — 작업자 기기가 보내면 거절, 일기에도 hype는 된다", async () => {
+    await send(fixture("01-phone-bookmark.json"));
     await send(fixture("03-phone-diary.json"));
-    const [r] = (await send(event({ ref: "01JFB5N3P5Q7R9S1T3V5W7X9Y1", type: "status", change: { status: "seen" } })))
-      .results;
-    expect(r?.reason).toContain("diary에는 상태가 없음");
+    const fromWorker = { ...event({ ref: BOOKMARK, type: "hype", change: { hype: "up" } }), device: "mac-digester" };
+    const [w] = (await send(fromWorker)).results;
+    expect(w?.reason).toContain("hype는 나만 보낼 수 있음");
+    const [d] = (await send(event({ ref: "01JFB5N3P5Q7R9S1T3V5W7X9Y1", type: "hype", change: { hype: "up" } }))).results;
+    expect(d?.result).toBe("created");
   });
 });
 
@@ -194,7 +201,7 @@ describe("대기열 — 깔때기", () => {
     expect(open).toEqual([
       "digest:1YZ", // 북마크
       "classify:9Y1", // 일기 — 칸이 다 비어 있음
-      "classify:2P5", // 리포트 — 주제가 빔
+      "classify:2P5", // 문서(조사 글) — 주제가 빔
       "classify:2P6", // 문서 — 주제 · 태그가 빔
       "classify:2P7", // 인사이트 — 태그가 빔
     ]);
@@ -217,7 +224,7 @@ describe("지우기 — 남는 건 id뿐", () => {
   it("북마크를 지우면 그 요약본과 사건 메모도 같이 지운다", async () => {
     await send(fixture("01-phone-bookmark.json"));
     await send(fixture("04-digester-digest-and-funnel.json"));
-    await send(fixture("05-phone-event-seen.json"));
+    await send(fixture("05-phone-viewed-and-hype.json"));
     const del = {
       schema: 1,
       device: "phone",

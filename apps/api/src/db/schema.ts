@@ -1,6 +1,6 @@
 // SoB DB 표 — 정본 설명은 PLANNING.md "DB 기록 구조 (C안)".
 // revisions = 모든 판을 쌓는 장부(INSERT만), entries = 지금 내용을 펼쳐 둔 보기.
-import { EVENT_TYPES, KINDS } from "@sob/contract";
+import { ACTORS, EVENT_TYPES, KINDS, VISIBILITIES } from "@sob/contract";
 import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
@@ -20,7 +20,6 @@ function contentColumns() {
   };
 }
 
-export const ACTORS = ["me", "auto"] as const;
 
 /** 기기 — me(내가 직접 · 내가 시켜서) / auto(알아서 도는 작업자) */
 export const devices = pgTable("devices", {
@@ -55,6 +54,9 @@ export const entries = pgTable(
   (t) => [
     index("entries_kind_created_idx").on(t.kind, t.createdAt),
     index("entries_url_key_idx").on(t.urlKey).where(sql`${t.deletedAt} is null`),
+    // 한국어 부분 일치 검색 — pg_trgm 글자 조각 색인 (0001_pg_trgm)
+    index("entries_title_trgm_idx").using("gin", t.title.op("gin_trgm_ops")),
+    index("entries_body_trgm_idx").using("gin", t.body.op("gin_trgm_ops")),
   ],
 );
 
@@ -93,6 +95,44 @@ export const events = pgTable(
     receivedAt: at("received_at").notNull().defaultNow(),
   },
   (t) => [index("events_ref_created_idx").on(t.ref, t.createdAt)],
+);
+
+const emptyList = () => sql`'{}'::text[]`;
+
+/**
+ * 지금 상태 — 사건을 접어 미리 만들어 둔 모습(2-b 결정). 그 기록의 사건 전부로 다시 접어 통째로 바꾼다.
+ * *_by: me(내 값) · auto(AI 값) · null(미분류)
+ */
+export const entryState = pgTable(
+  "entry_state",
+  {
+    entryId: text("entry_id")
+      .primaryKey()
+      .references(() => entries.id),
+    /** 주제(active · paused · done)만 */
+    status: text("status"),
+    visibility: text("visibility", { enum: VISIBILITIES }).notNull().default("private"),
+    axes: text("axes").array().notNull().default(emptyList()),
+    axesBy: text("axes_by", { enum: ACTORS }),
+    topics: text("topics").array().notNull().default(emptyList()),
+    topicsBy: text("topics_by", { enum: ACTORS }),
+    tags: text("tags").array().notNull().default(emptyList()),
+    tagsBy: text("tags_by", { enum: ACTORS }),
+    resavedCount: integer("resaved_count").notNull().default(0),
+    viewCount: integer("view_count").notNull().default(0),
+    lastViewedAt: at("last_viewed_at"),
+    hypeCount: integer("hype_count").notNull().default(0),
+    hypeUpAt: at("hype_up_at"),
+    hypeDownAt: at("hype_down_at"),
+    lastEventAt: at("last_event_at"),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("entry_state_axes_idx").using("gin", t.axes),
+    index("entry_state_topics_idx").using("gin", t.topics),
+    index("entry_state_tags_idx").using("gin", t.tags),
+    index("entry_state_status_idx").on(t.status),
+  ],
 );
 
 export const JOB_TASKS = ["digest", "classify"] as const;
