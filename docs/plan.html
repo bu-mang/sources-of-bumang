@@ -544,13 +544,13 @@ visibility: private
     <p class="sub">2단계(API)에서 확정한다. 판과 사건을 쌓고, 지금 모습은 계산한다.</p>
   </div>
   <div class="grid">
-    <div class="card"><span class="tbl">entries</span><ul class="cols"><li>id (ULID)</li><li>kind · created_at</li><li>current_rev</li><li>visibility · deleted_at</li></ul></div>
-    <div class="card"><span class="tbl">revisions</span><ul class="cols"><li>entry_id · rev</li><li>hash</li><li>payload (jsonb)</li><li>received_at</li></ul></div>
+    <div class="card"><span class="tbl">entries<span class="badge calc">지금 보기</span></span><ul class="cols"><li>id (ULID) · kind · rev</li><li>title · body · url</li><li>payload (jsonb) · hash</li><li>created_at · deleted_at</li></ul></div>
+    <div class="card"><span class="tbl">revisions<span class="badge calc">장부</span></span><ul class="cols"><li>entry_id · rev</li><li>모든 판 — INSERT만</li><li>title · body · url · payload</li><li>hash · device · received_at</li></ul></div>
     <div class="card"><span class="tbl">events</span><ul class="cols"><li>id · ref → entries</li><li>type · change (jsonb)</li><li>note · at · device</li></ul></div>
     <div class="card"><span class="tbl">entry_state<span class="badge calc">계산</span></span><ul class="cols"><li>status · axes</li><li>topics · tags</li><li>사건을 모아 만든 지금 모습</li></ul></div>
-    <div class="card warm"><span class="tbl">digest_jobs</span><ul class="cols"><li>bookmark_id</li><li>state: 대기 · 잡힘 · 끝 · 실패</li><li>claimed_by · lease_until</li><li>attempts · error</li></ul></div>
+    <div class="card warm"><span class="tbl">digest_jobs</span><ul class="cols"><li>entry_id · task: 요약 · 분류</li><li>state: 대기 · 잡힘 · 끝 · 실패</li><li>claimed_by · lease_until</li><li>attempts · error</li></ul></div>
     <div class="card warm"><span class="tbl">source_texts<span class="badge">비공개</span></span><ul class="cols"><li>bookmark_id</li><li>text</li><li>method: 자막 · 본문</li><li>fetched_at</li></ul></div>
-    <div class="card"><span class="tbl">devices</span><ul class="cols"><li>id · name</li><li>token_hash</li><li>last_seen</li></ul></div>
+    <div class="card"><span class="tbl">devices</span><ul class="cols"><li>id · name</li><li>actor: me · auto</li><li>token_hash · last_seen</li></ul></div>
   </div>
   <p class="note">검색은 PostgreSQL 전문 검색으로 시작하고, 뜻으로 찾기(pgvector)는 나중에 붙인다.</p>
 </section>

@@ -4,6 +4,49 @@
 
 ---
 
+## 2026-12-07 · DB 기록 구조 — revisions는 장부, entries는 지금 보기 (C안)
+
+**결정** (유저: "좋아. c로 가자")
+- **`revisions` = 모든 판을 쌓는 장부.** 처음 저장한 판도, 고친 판도 전부 INSERT만 한다. 지금 판도 여기 있다.
+- **`entries` = 지금 내용을 펼쳐 둔 보기.** 최신 판의 내용을 진짜 칸(`title` · `body` · `url`)과 `payload`(jsonb, 종류마다 다른 나머지 — note, digest의 ref · depth, insight의 sources …)로 갖는다. 목록 · 검색 · 같은 URL 찾기는 entries만 본다.
+- **저장 규칙은 하나, 한 트랜잭션으로.**
+  - 처음 보는 id → revisions에 1판 INSERT → entries INSERT → 새로 받음
+  - 같은 id, 같은 hash → 아무것도 안 함 → 이미 있음
+  - 같은 id, 다른 hash → revisions에 새 판 INSERT → entries UPDATE → 새 판
+- entries가 버그로 꼬이면 revisions에서 다시 만든다.
+
+```
+entries    id(PK) · kind · title · body · url · payload · hash · rev
+           · created_at · received_at · first_device · deleted_at
+revisions  entry_id · rev (PK 둘) · title · body · url · payload · hash · device · received_at
+```
+
+**견준 안**
+| 기준 | A. 이름표 + 모든 판 | B. 지금 + 지난 판 | **C. 지금 + 모든 판** ✓ |
+|---|---|---|---|
+| 목록 · 검색 | 매번 join | entries만 | entries만 |
+| 같은 URL 찾기 | jsonb 안을 뒤짐 | url 칸 색인 | url 칸 색인 |
+| 고쳐서 저장 | INSERT + 번호 바꾸기 | 지금 내용을 **옮기고** 바꾸기 | INSERT + entries 바꾸기 |
+| 변천사 보기 | revisions만 | 두 표를 합쳐야 함 | revisions만 |
+| 덮어쓰지 않기 | 전부 INSERT | entries는 덮어씀 | revisions는 전부 INSERT |
+| entries가 꼬이면 | — | 되살리기 어려움 | revisions로 다시 만듦 |
+| 저장 공간 | 중복 없음 | 중복 없음 | 지금 판이 두 번 |
+
+- A(처음 초안): entries는 이름표뿐이라 매일 하는 읽기마다 join이 필요하고, URL이 jsonb에 묻힌다. 유저가 "북마크도 entries는 존재, revision에 내용?"이라고 짚어서 다시 봤다.
+- B(중간 추천): 읽기는 가장 가볍지만, 고칠 때 옮기기가 끼고 이력을 보려면 두 표를 합쳐야 하며, entries가 꼬이면 되살릴 장부가 없다.
+
+**이유**
+- 매일 하는 일(목록 · 검색 · 저장)이 쉬워야 한다. 판을 고치는 일은 한 달에 몇 번이다.
+- "쌓기만 한다"가 revisions에서 그대로 지켜진다. 사건(events)을 쌓고 지금 상태를 계산하는 방식과 같은 결이다.
+
+**대가와 대응**
+- 지금 판이 두 번 저장된다 → 개인 기록 규모에선 수십 MB. 감수한다.
+- 칸을 바꾸면 두 표를 같이 고친다 → 내용 칸 정의를 Drizzle에서 한 번 쓰고 두 표가 나눠 쓴다.
+- entries와 revisions가 어긋나는 버그 → 저장은 함수 하나로만 하고, "고치면 장부에 판이 남고 entries는 최신 판과 같다"를 시험으로 박는다.
+- 지우기(delete)는 두 표 모두에서 본문을 지운다. 남는 건 id와 판 번호뿐.
+
+**상태**: 확정. 1단계 2-a에서 이 구조로 만든다.
+
 ## 2026-12-07 · 규약 세부 — 머리말, 폴더로 종류, hash는 서버, 내 것과 AI 것
 
 **결정** (유저: "다 추천대로")
@@ -133,7 +176,7 @@
 | 순서 | 만드는 것 | 내용 |
 |---|---|---|
 | 1 ✓ | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 + 시험 29개 + JSON Schema(`schema/ingest-v1.json`). **12-07 끝남** — 이제 규약의 정본은 이 코드다 |
-| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), `GET /entries`(kind · 축 · 상태 · 검색어 · 기간), `GET /entries/:id`. 기기별 토큰 인증(해시로 저장) |
+| 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). 셋으로 나눈다 — **2-a** DB(장부 revisions + 지금 보기 entries, 12-07 C안)와 `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), 대기열에 일감 넣기 · **2-b** `GET /entries`(kind · 축 · 주제 · 상태 · 검색어 · 기간) · `GET /entries/:id`와 지금 상태 계산(내 값 → AI 값) · **2-c** 기기별 토큰 인증(해시로 저장, `me` · `auto`) |
 | 3 | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add` · `sob_search` · `sob_get` · `sob_mark`(event) · `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리). 개인 설정에만 등록 |
 | 4 | `tools/vault-sync` | `sob-vault`의 md → 규약 → `/ingest`. 머리말에 id가 없으면 만들어 파일에 적는다. 주 1회(launchd) + 명시적 요청 |
 | 5 | 배포 · 백업 | EC2에 API 올리기, Cloudflare 뒤 하위 도메인, DB 포트 비공개, 주 1회 암호화 백업 → S3 |
