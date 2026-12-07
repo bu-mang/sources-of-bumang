@@ -27,14 +27,14 @@
 - `.env`, 토큰, 기기 키, DB 덤프는 커밋하지 않는다. 커밋 전에 비밀 점검을 한다.
 - 개인 기록을 읽는 MCP 서버는 **개인 설정 세션**(`~/.claude-personal`)에만 연결한다. 회사 계정이 쓰는 `~/.claude`에는 등록하지 않는다.
 - **요약 · 분류 작업자는 Claude Code를 도구를 전부 끈 채**(`claude -p --tools ""`, 개인 설정, `--bare`) 돌린다. 요약할 글은 남이 쓴 것이라 그 안의 지시를 따르게 두지 않는다. 원문 가져오기와 DB 쓰기는 코드가 한다.
-- 서버: DB는 블로그와 데이터베이스 · 역할을 나눈다. DB 포트는 밖에 열지 않는다. API는 기기별 토큰으로 나 한 사람만 쓴다. 백업은 암호화한다.
+- 서버: DB는 블로그와 데이터베이스 · 역할을 나눈다. DB 포트는 밖에 열지 않는다. API는 나 한 사람만 쓴다 — 내 아이디 · 비밀번호로 로그인한 기기마다 세션, 로그인은 허용한 지역에서만. 백업은 암호화한다.
 
 ## 구조 (계획 — 1단계에서 만든다)
 
 ```
 sources-of-bumang/
 ├── packages/contract/   # zod 적재 규약 (entry · event · ingest 묶음) — 모든 창구가 공유
-├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries · /entries/:id(2-b ✓), 기기 토큰(2-c)
+├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries · /entries/:id(2-b ✓), /auth 로그인 · 세션(2-c ✓)
 ├── apps/mcp/            # Claude Code용 MCP 서버 — sob_add · sob_search · sob_get · sob_mark · sob_push · sob_digest
 ├── tools/vault-sync/    # sob-vault의 md → 규약 → /ingest (주 1회 + 명시적)
 ├── tools/digester/      # 맥 요약 · 분류 작업자 — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest
@@ -52,6 +52,7 @@ sources-of-bumang/
 - 명령: `pnpm test` · `pnpm typecheck` · `pnpm build` · `pnpm --filter @sob/contract schema:export`(JSON Schema 다시 만들기 — 규약을 고치면 같이 커밋).
 - API · DB: `pnpm db:up`(Docker로 PostgreSQL 19, 127.0.0.1:5435 — 개발 DB `sob`, 시험 DB `sob_test`) · `pnpm db:migrate` · `pnpm api:start`(127.0.0.1:3400). 비밀번호는 `apps/api/.env`(커밋 안 함, `.env.example` 참고). API 시험은 DB가 떠 있어야 돈다.
 - 표를 바꾸면 `pnpm --filter @sob/api db:generate`로 마이그레이션을 만들어 같이 커밋한다(`apps/api/drizzle/`).
+- 인증: 모든 길은 세션이 있어야 한다(`/health` · `/auth/login`만 열림). 계정 · 지역 스위치 · 세션은 서버 명령 `pnpm auth set-password` · `pnpm auth policy [kr | open [시간] | allowlist <IP·대역> …]` · `pnpm auth sessions` · `pnpm auth revoke <세션 id | 기기>` · `pnpm auth bans` · `pnpm auth unban <IP>`(5번 틀린 IP의 밴 풀기) · `pnpm auth unlock`(계정 전체 잠금 풀기) · `pnpm auth log [줄 수]`(감사 로그). 비밀번호는 시험에도 지어낸 것만 쓴다.
 
 ## 일하는 법
 
