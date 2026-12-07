@@ -28,7 +28,12 @@ export async function openTestDb(): Promise<{ db: Db; close: () => Promise<void>
 }
 
 export async function clear(db: Db): Promise<void> {
-  await db.execute(sql`truncate entry_state, digest_jobs, source_texts, events, revisions, entries restart identity cascade`);
+  await db.execute(
+    sql`truncate entry_state, digest_jobs, source_texts, events, revisions, entries, sessions, auth_log, login_bans, owner restart identity cascade`,
+  );
+  // 로그인으로 새로 생긴 기기는 지우고, 지역 스위치는 기본(kr)으로
+  await db.execute(sql`delete from devices where id not in ('phone', 'mac', 'mac-claude', 'mac-digester')`);
+  await db.execute(sql`update login_policy set mode = 'kr', allow_ips = '{}', open_until = null`);
 }
 
 export async function send(db: Db, envelope: unknown): Promise<IngestResponse> {

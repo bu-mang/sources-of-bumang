@@ -11,7 +11,8 @@
     "db:up": "docker compose --env-file .env up -d --wait",
     "db:down": "docker compose --env-file .env down",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "pnpm build && node --env-file=.env dist/db/migrate.js"
+    "db:migrate": "pnpm build && node --env-file=.env dist/db/migrate.js",
+    "auth": "pnpm build && node --env-file=.env dist/cli/auth.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

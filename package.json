@@ -13,6 +13,7 @@
     "db:up": "pnpm --filter @sob/api db:up",
     "db:down": "pnpm --filter @sob/api db:down",
     "db:migrate": "pnpm --filter @sob/api db:migrate",
-    "api:start": "pnpm --filter @sob/api start"
+    "api:start": "pnpm --filter @sob/api start",
+    "auth": "pnpm --filter @sob/api auth"
   }
 }

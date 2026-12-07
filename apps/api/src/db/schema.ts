@@ -1,8 +1,8 @@
 // SoB DB 표 — 정본 설명은 PLANNING.md "DB 기록 구조 (C안)".
 // revisions = 모든 판을 쌓는 장부(INSERT만), entries = 지금 내용을 펼쳐 둔 보기.
-import { ACTORS, EVENT_TYPES, KINDS, VISIBILITIES } from "@sob/contract";
+import { ACTORS, AUTH_EVENTS, EVENT_TYPES, KINDS, LOGIN_MODES, VISIBILITIES } from "@sob/contract";
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { check, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -25,8 +25,6 @@ function contentColumns() {
 export const devices = pgTable("devices", {
   id: text("id").primaryKey(),
   actor: text("actor", { enum: ACTORS }).notNull(),
-  /** 2-c에서 채운다. 토큰 원문은 저장하지 않는다. */
-  tokenHash: text("token_hash"),
   createdAt: at("created_at").notNull().defaultNow(),
   lastSeenAt: at("last_seen_at"),
 });
@@ -171,4 +169,77 @@ export const sourceTexts = pgTable("source_texts", {
   text: text("text").notNull(),
   method: text("method", { enum: ["transcript", "article"] }).notNull(),
   fetchedAt: at("fetched_at").notNull().defaultNow(),
+});
+
+// ── 인증(2-c) — 내 아이디 · 비밀번호로 로그인, 기기마다 세션 ─────────────
+
+/** 계정 — 하나뿐이다(id = 1). 서버 명령으로만 만들고 바꾼다. */
+export const owner = pgTable(
+  "owner",
+  {
+    id: smallint("id").primaryKey().default(1),
+    username: text("username").notNull(),
+    /** argon2id — 원문은 저장하지 않는다 */
+    passwordHash: text("password_hash").notNull(),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [check("owner_single_row", sql`${t.id} = 1`)],
+);
+
+/** 세션 — 로그인한 기기마다. 토큰 원문은 저장하지 않고 SHA-256 해시만. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    deviceId: text("device_id")
+      .notNull()
+      .references(() => devices.id),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: at("created_at").notNull().defaultNow(),
+    lastSeenAt: at("last_seen_at").notNull().defaultNow(),
+    /** 30일 안 쓰면 끝 — 쓸 때마다 늦춘다 */
+    expiresAt: at("expires_at").notNull(),
+    revokedAt: at("revoked_at"),
+    createdIp: text("created_ip"),
+  },
+  (t) => [uniqueIndex("sessions_token_hash_uq").on(t.tokenHash), index("sessions_device_idx").on(t.deviceId)],
+);
+
+/** 로그인 허용 지역 — 한 줄뿐(id = 1). */
+export const loginPolicy = pgTable(
+  "login_policy",
+  {
+    id: smallint("id").primaryKey().default(1),
+    mode: text("mode", { enum: LOGIN_MODES }).notNull().default("kr"),
+    allowIps: text("allow_ips").array().notNull().default(sql`'{}'::text[]`),
+    /** open일 때만 — 지나면 kr로 본다 */
+    openUntil: at("open_until"),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [check("login_policy_single_row", sql`${t.id} = 1`)],
+);
+
+/** 감사 로그 — 로그인 · 세션 · 설정이 바뀐 일을 한 줄씩. 고치지 않고 쌓기만 한다(1년 지난 것만 지움). 밴과 잠금도 이걸로 센다. */
+export const authLog = pgTable(
+  "auth_log",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    at: at("at").notNull().defaultNow(),
+    event: text("event", { enum: AUTH_EVENTS }).notNull(),
+    ip: text("ip"),
+    country: text("country"),
+    device: text("device"),
+    by: text("by"),
+    userAgent: text("user_agent"),
+    detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default({}),
+  },
+  (t) => [index("auth_log_ip_at_idx").on(t.ip, t.at), index("auth_log_at_idx").on(t.at), index("auth_log_event_at_idx").on(t.event, t.at)],
+);
+
+/** 로그인이 막힌 IP — 5번 틀리면 들어온다. 서버 명령이나 내 기기로 풀면 줄이 지워지고, 그 일은 감사 로그에 남는다. */
+export const loginBans = pgTable("login_bans", {
+  ip: text("ip").primaryKey(),
+  bannedAt: at("banned_at").notNull().defaultNow(),
+  failures: integer("failures").notNull(),
+  country: text("country"),
 });

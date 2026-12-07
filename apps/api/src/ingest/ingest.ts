@@ -18,16 +18,20 @@ import { urlKey } from "./url-key.js";
 type Device = typeof devices.$inferSelect;
 type Outcome = Pick<IngestResult, "result" | "ref">;
 
-export type IngestOutcome = { status: 200; body: IngestResponse } | { status: 400; body: IngestError };
+export type IngestOutcome = { status: 200; body: IngestResponse } | { status: 400 | 403; body: IngestError };
 
 /** 항목을 거절할 때 던진다 — 이유는 그대로 답에 실린다. */
 class Rejection extends Error {}
 
 const UNIQUE_VIOLATION = "23505";
 
-export async function ingestEnvelope(db: Db, input: unknown): Promise<IngestOutcome> {
+/** as: 로그인한 기기 — 묶음의 device가 이와 다르면 통째로 403(남의 이름으로 보내지 못하게). */
+export async function ingestEnvelope(db: Db, input: unknown, { as }: { as?: string } = {}): Promise<IngestOutcome> {
   const checked = checkEnvelope(input);
   if (!checked.ok) return { status: 400, body: { error: checked.reason } };
+  if (as !== undefined && checked.device !== as) {
+    return { status: 403, body: { error: `묶음의 기기(${checked.device})가 로그인한 기기(${as})와 다름` } };
+  }
 
   const [device] = await db.select().from(devices).where(eq(devices.id, checked.device));
   if (!device) return { status: 400, body: { error: `등록 안 된 기기: ${checked.device}` } };
@@ -85,6 +89,9 @@ function splitContent(item: Entry) {
 }
 
 async function applyEntry(tx: Tx, item: Entry, device: Device): Promise<Outcome> {
+  if (device.actor !== "me" && item.visibility === "blog") {
+    throw new Rejection("AI 기기는 blog 공개로 저장할 수 없음 — 공개는 내가 정한다");
+  }
   const hash = contentHash(item);
   const content = splitContent(item);
   const key = item.kind === "bookmark" ? urlKey(item.url) : null;
@@ -194,6 +201,9 @@ async function applyEvent(tx: Tx, event: Event, device: Device): Promise<Outcome
 
   if (event.type === "status" && target.kind !== "topic") {
     throw new Rejection(`${target.kind}에는 상태가 없음 — 상태는 주제(topic)에만, 봤는지는 viewed 사건으로`);
+  }
+  if ((event.type === "delete" || event.type === "visibility") && device.actor !== "me") {
+    throw new Rejection(`AI 기기는 ${event.type === "delete" ? "지우기" : "공개 범위 바꾸기"}를 못 함 — 작업자(${device.id})`);
   }
   if ((event.type === "viewed" || event.type === "hype") && device.actor !== "me") {
     throw new Rejection(`${event.type}는 나만 보낼 수 있음 — 작업자(${device.id})는 못 보냄`);
