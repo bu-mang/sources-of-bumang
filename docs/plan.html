@@ -446,8 +446,7 @@ a{color:var(--accent)}
       "axes": ["영감"],
       "topics": ["story-craft"],
       "tags": ["강의"],
-      "visibility": "private",
-      "hash": "sha256:…"
+      "visibility": "private"
     },
     {
       "id": "01JEXAMPLE0000000000000003",
@@ -474,8 +473,7 @@ a{color:var(--accent)}
     "made_by": "mac-digester · claude",
     "body": "## 무슨 내용인지\n…\n## 나와 어떻게 닿는지\n…",
     "topics": ["story-craft"],
-    "visibility": "private",
-    "hash": "sha256:…"
+    "visibility": "private"
   }]
 }</pre>
       </div>
@@ -501,7 +499,7 @@ visibility: private
         <tr><td><code>kind</code></td><td>아홉 종류 가운데 하나, 또는 <code>event</code>(사건)</td><td>✓</td></tr>
         <tr><td><code>created_at</code></td><td>언제 생긴 기록인지 (시간대 포함)</td><td>✓</td></tr>
         <tr><td><code>source</code></td><td>어디서 왔는지 — <code>iphone:share</code>, <code>sob-vault:sessions/….md</code></td><td>✓</td></tr>
-        <tr><td><code>hash</code></td><td>내용 지문 — 같은 id인데 지문이 다르면 새 판</td><td>✓</td></tr>
+        <tr><td><code>hash</code></td><td>내용 지문 — <b>서버가 계산한다</b>(기기는 보내지 않음). 같은 id인데 지문이 다르면 새 판</td><td></td></tr>
         <tr><td><code>axes</code> · <code>topics</code> · <code>tags</code></td><td>갈래 셋 (종류는 <code>kind</code>)</td><td></td></tr>
         <tr><td><code>visibility</code></td><td><code>private</code>(기본) · <code>blog</code> — 블로그엔 blog만 나간다</td><td></td></tr>
         <tr><td><code>title</code> · <code>body</code></td><td>제목 · 마크다운 본문</td><td>종류마다</td></tr>
@@ -527,7 +525,7 @@ visibility: private
     <div class="card">
       <span class="k">사건 (event)</span>
       <p><code>{ id, ref, type, change, note }</code></p>
-      <div class="chips"><span class="chip">status</span><span class="chip">axes</span><span class="chip">topics</span><span class="chip">visibility</span><span class="chip">resaved</span><span class="chip warm">delete — 본문까지 실제로 지움</span></div>
+      <div class="chips"><span class="chip">status</span><span class="chip">axes</span><span class="chip">topics</span><span class="chip">tags</span><span class="chip">visibility</span><span class="chip">resaved</span><span class="chip warm">delete — 본문까지 실제로 지움</span></div>
     </div>
     <div class="card">
       <span class="k">서버의 대답 (항목마다)</span>
@@ -569,7 +567,7 @@ visibility: private
     <li><span class="dot">3</span><div class="step"><span class="path">apps/mcp</span><h3>Claude Code용 MCP</h3><p><code>sob_add</code> · <code>sob_search</code> · <code>sob_get</code> · <code>sob_mark</code> · <code>sob_push</code> · <code>sob_digest</code>. 개인 설정 세션에만 등록.</p></div></li>
     <li><span class="dot">4</span><div class="step"><span class="path">tools/vault-sync</span><h3>sob-vault 적재</h3><p>md → 규약 → <code>/ingest</code>. 머리말에 id가 없으면 만들어 파일에 적는다. launchd로 주 1회 + 보내라 할 때.</p></div></li>
     <li><span class="dot">5</span><div class="step"><span class="path">배포 · 백업</span><h3>EC2에 올리기</h3><p>블로그와 데이터베이스 · 역할을 나누고 DB 포트는 닫는다. Cloudflare 뒤 하위 도메인. 주 1회 암호화 백업 → S3.</p></div></li>
-    <li><span class="dot w">6</span><div class="step"><span class="path" style="color:var(--warm)">tools/digester</span><h3>맥 요약 작업자</h3><p>대기열 집기(잠금) → 원문 가져오기 → <code>claude -p --tools ""</code> → zod 검사 → <code>/ingest</code>. launchd로 몇 시간마다 + <code>sob_digest</code>로 요청 시.</p></div></li>
+    <li><span class="dot w">6</span><div class="step"><span class="path" style="color:var(--warm)">tools/digester</span><h3>맥 요약 · 분류 작업자</h3><p>대기열 집기(잠금) → 원문 가져오기 → <code>claude -p --tools ""</code> → zod 검사 → 요약본과 분류 사건(축 · 주제 · 태그)을 <code>/ingest</code>. 비어 있는 칸만 채운다. launchd로 몇 시간마다 + <code>sob_digest</code>로 요청 시.</p></div></li>
   </ol>
   <div class="done">
     <h3>1단계가 끝나면</h3>

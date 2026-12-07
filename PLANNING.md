@@ -4,6 +4,45 @@
 
 ---
 
+## 2026-12-07 · 규약 세부 — 머리말, 폴더로 종류, hash는 서버, 내 것과 AI 것
+
+**결정** (유저: "다 추천대로")
+- **sob-vault 파일 맨 위에 머리말을 붙인다.** 머리말이 없는 파일은 vault-sync가 처음 보낼 때 `id` · `kind` · `created_at`을 만들어 적는다. 본문은 건드리지 않는다.
+- **폴더로 종류를 정한다.** `sessions/` → conversation · `career/` → report · `goals.md` → doc. 머리말에 `kind`를 적으면 그게 이긴다.
+- **`hash`는 서버가 계산한다.** 규약에서 뺀다. 서버가 정해진 순서로 내용을 모아 계산하고, 같은 id에 hash가 다르면 새 판.
+- **내 것과 AI 것은 따로 남는다.** 분류 사건마다 보낸 기기가 남고, 기기는 `me`(phone · mac · Claude Code 세션) 또는 `auto`(mac-digester)로 등록한다. 지금 상태는 칸마다 **내 값 → 없으면 AI 값 → 없으면 미분류**. AI 값은 화면에서 표시하고, "확정"하면 내 값이 된다.
+- **Claude Code 세션에서 시킨 분류는 "나"로 친다.** 내가 시켜서 한 일이다. 자동 작업자가 알아서 붙인 것만 AI다.
+- **메모(`note`)는 AI가 채우지 않는다.** 저장한 이유는 나만 안다.
+
+**이유**
+- id를 파일에 적어 둬야 다시 보내도 같은 기록으로 알아본다.
+- 지금 sob-vault는 폴더가 곧 종류다. 일일이 적게 하면 안 쌓인다.
+- 기기마다 hash를 계산하면 방식이 조금만 달라도 같은 내용이 새 판으로 잘못 쌓인다.
+- 내 것과 AI 것이 둘 다 남아야 AI 분류가 얼마나 맞는지 볼 수 있다.
+
+**상태**: 확정. 규약 v1(`packages/contract`)에 반영. 기기 구분(`me` · `auto`)과 상태 계산은 1단계 2번(API · DB)에서.
+
+## 2026-12-07 · 깔때기 — 분류는 비워도 되고, 맥 작업자가 붙인다
+
+**결정** (유저: "비워도 되게 할거야. 내가 직접 내용을 채울수도 있지만 일단 저장하면 ai가 어떤 태그가 어울릴 지 알아서 판단해서 태그를 붙여줬으면 좋겠어. 깔때기에 일단 부으면 알아서 소팅해준다고 해야되나?")
+- **저장할 때 꼭 있어야 하는 건 종류별 필수 필드뿐이다.** `note` · `axes` · `topics` · `tags`는 비워도 된다. 휴대폰에서는 URL 하나로 저장된다.
+- **비어 있는 기록은 대기열에 "분류" 일감으로 들어가고, 맥 작업자가 축 · 주제 · 태그를 붙인다.** 북마크는 요약과 분류를 한 번에 한다(원문을 이미 읽으니까). 일기 · 메모처럼 원문을 가져올 필요가 없는 건 분류만 한다.
+- **작업자는 원래 기록을 고치지 않고 사건으로 붙인다**(`axes` · `topics` · `tags`). 누가 붙였는지는 묶음의 `device`(`mac-digester`)로 남아 내가 붙인 것과 구분된다.
+- **내가 붙인 게 이긴다.** 작업자는 빈 칸만 채운다. 내가 나중에 고치면 그 사건이 마지막이 된다. (Claude 덧붙임)
+- **주제는 있는 것 중에서 고른다.** 맞는 게 없으면 새 주제는 "제안"으로만 남기고 만드는 건 내가 한다. 태그도 있는 태그를 먼저 쓴다(강의 · 강좌 · lecture처럼 갈라지지 않게). 축은 다섯 중에서. (Claude 덧붙임)
+- 사건 종류에 **`tags`**를 더한다.
+
+**이유**
+- 저장이 귀찮으면 안 쌓인다. 휴대폰에서는 공유 버튼 한 번이어야 한다.
+- 맥 작업자는 이미 원문을 읽고 요약한다. 분류를 같은 호출에서 하면 더 드는 게 거의 없다.
+- 분류할 글도 남이 쓴 것일 수 있다. 요약과 같은 안전 규칙(도구 끔 · zod 검사 — 축은 다섯 중, 주제는 있는 목록 중)을 따른다.
+
+**함정**
+- 맥이 꺼져 있으면 그동안 저장한 건 "미분류"로 남는다. 맥이 다시 돌면 채운다. 급하면 `sob_digest`로 바로 돌린다.
+- AI가 주제를 마음대로 만들면 금방 수십 개로 불어난다. 그래서 주제는 제안만 한다.
+
+**상태**: 확정. 1단계 6번(`tools/digester`)에 분류를 더한다.
+
 ## 2026-12-03 · 규약 v1 보강 — bookmark · digest · topic, 요약은 맥 대기열
 
 **결정** (유저: "그래. 맥에서 처리하는게 좋겠네")
@@ -93,12 +132,12 @@
 
 | 순서 | 만드는 것 | 내용 |
 |---|---|---|
-| 1 | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 |
+| 1 ✓ | `packages/contract` | 적재 규약 v1 — entry · event · ingest 묶음. zod 스키마 + 지어낸 예시 + 시험 29개 + JSON Schema(`schema/ingest-v1.json`). **12-07 끝남** — 이제 규약의 정본은 이 코드다 |
 | 2 | `apps/api` + 로컬 DB | NestJS + Drizzle + PostgreSQL(로컬 5435). `POST /ingest`(id 기준 멱등, hash가 다르면 새 판), `GET /entries`(kind · 축 · 상태 · 검색어 · 기간), `GET /entries/:id`. 기기별 토큰 인증(해시로 저장) |
 | 3 | `apps/mcp` | Claude Code용 MCP(stdio): `sob_add` · `sob_search` · `sob_get` · `sob_mark`(event) · `sob_push`(보관소 지금 보내기) · `sob_digest`(요약 대기열 지금 처리). 개인 설정에만 등록 |
 | 4 | `tools/vault-sync` | `sob-vault`의 md → 규약 → `/ingest`. 머리말에 id가 없으면 만들어 파일에 적는다. 주 1회(launchd) + 명시적 요청 |
 | 5 | 배포 · 백업 | EC2에 API 올리기, Cloudflare 뒤 하위 도메인, DB 포트 비공개, 주 1회 암호화 백업 → S3 |
-| 6 | `tools/digester` | 맥 요약 작업자 — 대기열 집기(잠금) → 원문 가져오기(자막 · 본문) → `claude -p --tools ""`(개인 설정 · `--bare`) → zod 검사 → `/ingest`. launchd로 몇 시간마다 + `sob_digest`로 요청 시 |
+| 6 | `tools/digester` | 맥 요약 · 분류 작업자 — 대기열 집기(잠금) → 원문 가져오기(자막 · 본문) → `claude -p --tools ""`(개인 설정 · `--bare`) → zod 검사 → 요약본과 분류 사건(축 · 주제 · 태그)을 `/ingest`. 비어 있는 칸만 채운다. launchd로 몇 시간마다 + `sob_digest`로 요청 시 |
 
 ### 적재 규약 v1 초안
 
@@ -114,7 +153,7 @@ axes: [영감]                     # 목표 · 영감 · 마음 · 생활 · 커
 topics: [story-craft]            # 탐구 주제의 짧은 이름
 tags: [강의]                     # 자유
 visibility: private              # private(기본) · blog
-hash: sha256:…
+# hash는 보내지 않는다 — 서버가 계산 (12-07)
 # bookmark만
 url: https://www.youtube.com/watch?v=EXAMPLE
 note: (왜 저장했는지 한 줄)
@@ -131,7 +170,8 @@ status: unseen                   # unseen · seen · revisit
 | insight | 정리 | `body` · `sources`(근거 기록 id들) | — |
 | topic | 모으기 | `title` · `slug` | 탐구 중 · 쉼 · 끝남 |
 
-- 사건(event): `{ id, ref, type, change, note }` — `type`: status · axes · topics · visibility · resaved(다시 저장함) · delete(본문까지 실제로 지움).
+- `note` · `axes` · `topics` · `tags`는 비워도 된다. 비어 있으면 맥 작업자가 사건으로 채운다("깔때기").
+- 사건(event): `{ id, ref, type, change, note }` — `type`: status · axes · topics · tags · visibility · resaved(다시 저장함) · delete(본문까지 실제로 지움).
 - 서버는 항목마다 **새로 받음 · 이미 있음 · 새 판 · 거절(이유)**을 돌려준다. 기기는 확인받은 것만 "보냄"으로 표시한다.
 - 로컬 md의 머리말은 이 필드 이름을 그대로 쓴다.
 - 계획 문서(시각화): `docs/plan.html`
@@ -150,6 +190,8 @@ status: unseen                   # unseen · seen · revisit
 - 도메인 — 예: `sob.bumang.xyz`.
 - Claude와의 대화 원문(jsonl)을 md로 정제하는 방식과 시점.
 - 요약 작업자를 EC2에도 둘지(저장하자마자 요약을 보고 싶어지면).
+- AI가 낸 "새 주제 제안"을 무엇으로 담을지 — 1단계 6번(digester)에서 정한다.
+- TypeScript 7(Go로 새로 만든 컴파일러)은 규약 패키지에서 잘 돈다. NestJS는 TypeScript의 JS API에 기대는 도구가 많아 1단계 2번에서 TS 7이 되는지 먼저 확인하고, 안 되면 api만 TS 6으로 둔다.
 
 ## 만들지 않는 것 (지금)
 
