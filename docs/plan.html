@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoB 계획서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f3ee; --surface:#fffdf9; --surface-2:#ece8df; --fg:#1c2321; --muted:#5b6460; --line:#d8d2c5;
+  --accent:#1d6b74; --accent-soft:#dbeceb; --warm:#b0532a; --warm-soft:#f7e6db; --later:#8b908d; --code-bg:#eeeae1;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Noto Serif KR","AppleMyungjo","Batang",serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111614; --surface:#181e1c; --surface-2:#222927; --fg:#e7ebe7; --muted:#9aa39f; --line:#333c39;
+    --accent:#62b5bd; --accent-soft:#183133; --warm:#e38d5f; --warm-soft:#36231a; --later:#7b817e; --code-bg:#1c2220;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#181e1c; --surface-2:#222927; --fg:#e7ebe7; --muted:#9aa39f; --line:#333c39;
+  --accent:#62b5bd; --accent-soft:#183133; --warm:#e38d5f; --warm-soft:#36231a; --later:#7b817e; --code-bg:#1c2220;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 var(--sans);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:980px;margin:0 auto;padding-block:56px 80px}
+h1,h2,h3{text-wrap:balance}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,2.9rem);line-height:1.2;margin:.2em 0 .3em;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:700;font-size:1.55rem;line-height:1.3;margin:0}
+h3{font-size:1.02rem;font-weight:600;margin:0}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.16rem;color:var(--muted);max-width:62ch}
+.lede b{color:var(--fg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.84rem;color:var(--muted);white-space:nowrap}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--fg);font-weight:600}
+.chip.warm{border-color:var(--warm);background:var(--warm-soft);color:var(--fg)}
+.chip.dash{border-style:dashed}
+.mono{font-family:var(--mono)}
+header{display:grid;gap:18px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{display:grid;gap:18px;padding-block:44px 8px}
+.sec-head{display:grid;gap:6px}
+.num{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.08em}
+.sub{color:var(--muted);max-width:66ch}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto}
+.fig.flow svg{min-width:780px}
+.fig.life svg{min-width:760px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.84rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--accent)}
+.sw.l{border-top:2px dashed var(--later)}
+.sw.w{border-top:2px dashed var(--warm)}
+/* svg */
+.dg text{font-family:var(--sans)}
+.dg .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.dg .up{stroke:var(--accent)}
+.dg .later{stroke:var(--later);stroke-dasharray:6 5}
+.dg .gate{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.dg .db{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5}
+.dg .warmbox{fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5}
+.dg .t{font-size:15px;font-weight:600;fill:var(--fg)}
+.dg .s{font-size:12.5px;fill:var(--muted)}
+.dg .tag{font-size:11.5px;font-weight:600;fill:var(--accent)}
+.dg .tagw{fill:var(--warm)}
+.dg .hd{font-size:12px;font-weight:600;letter-spacing:.05em;fill:var(--muted)}
+.dg .mono{font-family:var(--mono)}
+.dg .ln{fill:none;stroke:var(--accent);stroke-width:1.8}
+.dg .ln.l{stroke:var(--later);stroke-dasharray:6 5}
+.dg .ln.w{stroke:var(--warm);stroke-dasharray:7 5}
+.dg .sep{stroke:var(--accent);stroke-opacity:.35}
+.dg .sep2{stroke:var(--line)}
+.dg .mk{fill:var(--accent)} .dg .mk-w{fill:var(--warm)} .dg .mk-l{fill:var(--later)}
+/* grids */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.card .k{font-family:var(--mono);font-size:.75rem;color:var(--accent)}
+.card p{font-size:.92rem;color:var(--muted)}
+.card.warm{border-color:var(--warm);background:var(--warm-soft)}
+.card.dash{border-style:dashed}
+/* facets */
+.example{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:16px;display:grid;gap:10px}
+.example .lbl{font-size:.82rem;color:var(--muted)}
+.facets{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.facet{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.facet .q{font-size:.86rem;color:var(--muted);line-height:1.5}
+.facet .count{font-family:var(--mono);font-size:.74rem;color:var(--accent)}
+.group{display:grid;gap:5px}
+.group .gname{font-size:.74rem;color:var(--muted);letter-spacing:.04em}
+.note{font-size:.92rem;color:var(--muted);border-left:3px solid var(--accent);padding:2px 0 2px 12px;max-width:70ch}
+.note b{color:var(--fg)}
+/* tables & code */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.04em;background:var(--surface-2)}
+td code,p code,li code{font-family:var(--mono);font-size:.84em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13px/1.6 var(--mono);color:var(--fg)}
+.cmt{color:var(--muted)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.two > *{min-width:0}
+.cap{font-size:.82rem;color:var(--muted);margin-bottom:6px}
+/* db */
+.tbl{font-family:var(--mono);font-size:.92rem;font-weight:500;color:var(--fg)}
+.cols{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.7}
+.badge{font-family:var(--sans);font-size:.7rem;padding:1px 8px;border-radius:999px;border:1px solid var(--warm);color:var(--warm);margin-left:6px;font-weight:600}
+.badge.calc{border-color:var(--accent);color:var(--accent)}
+/* roadmap */
+ol.track{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+ol.track li{display:grid;grid-template-columns:44px 1fr;gap:14px;position:relative;padding-bottom:18px}
+ol.track li::before{content:"";position:absolute;left:21px;top:40px;bottom:0;width:2px;background:var(--line)}
+ol.track li:last-child::before{display:none}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);border:2px solid var(--accent);font-family:var(--mono);font-weight:500;color:var(--accent);position:relative;z-index:1}
+.dot.w{background:var(--warm-soft);border-color:var(--warm);color:var(--warm)}
+.step{display:grid;gap:4px;padding-top:6px;min-width:0}
+.step .path{font-family:var(--mono);font-size:.86rem;color:var(--accent)}
+.step p{font-size:.93rem;color:var(--muted)}
+.done{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.done ul{margin:0;padding-left:1.2em}
+/* lists */
+ul.rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.rules li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.94rem}
+ul.rules li b{display:block;margin-bottom:2px}
+ul.rules li span{color:var(--muted)}
+ol.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+ol.timeline li{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:14px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:22px;bottom:0;width:2px;background:var(--line)}
+ol.timeline li:last-child::before{display:none}
+.tdot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);display:grid;place-items:center;font-family:var(--mono);font-size:.72rem;color:var(--accent);position:relative;z-index:1}
+.tbody{padding-top:2px;font-size:.94rem;min-width:0}
+.tbody span{color:var(--muted)}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">sources-of-bumang · 계획서 · 2026-12-03</div>
+  <div>
+    <h1>SoB — Sources of Bumang</h1>
+    <p class="lede"><b>북마크 앱이면서 내 맥락 앱.</b> 기기마다 쌓은 기록을 공통 형태로 한 DB에 모으고, 여러 창구로 꺼내 보고, Claude가 엮어 인사이트를 만든다. 파일은 올리지 않는다 — URL과 메타데이터를 저장하고, 요약본은 맥이 붙인다.</p>
+  </div>
+  <div class="chips">
+    <span class="chip warm">🔥 지금 집중 · 1단계 시작 전</span>
+    <span class="chip">GitHub 공개</span>
+    <span class="chip">pnpm 모노레포</span>
+    <span class="chip">NestJS · Drizzle · PostgreSQL</span>
+    <span class="chip">zod 4</span>
+    <span class="chip">MCP</span>
+  </div>
+  <nav class="toc" aria-label="목차">
+    <a href="#flow">물길</a><a href="#principles">원칙</a><a href="#facets">분류</a><a href="#life">북마크의 일생</a><a href="#contract">적재 규약</a><a href="#db">DB 모양</a><a href="#roadmap">1단계</a><a href="#later">그다음</a><a href="#rules">지킬 것</a><a href="#open">열린 질문</a><a href="#log">오늘 정한 것</a>
+  </nav>
+</header>
+
+<!-- 01 FLOW -->
+<section id="flow">
+  <div class="sec-head">
+    <span class="num">01</span>
+    <h2>물길 — 로컬이 상류, DB는 하류</h2>
+    <p class="sub">기록의 원본은 각 기기에 있다. 기기마다 같은 규약으로 DB에 바로 흘려보내고(맥을 거치지 않는다), DB는 모아서 읽기 · 보기 · 찾기 · 엮기를 맡는다.</p>
+  </div>
+  <div class="fig flow">
+    <svg class="dg" viewBox="0 0 1040 610" role="img" aria-label="상류 기기 넷이 적재 규약을 거쳐 EC2의 API와 PostgreSQL로 흐르고, 읽기 · 보기 · 찾기 · 엮기로 쓰인다. 요약 대기열은 맥 작업자가 처리해 다시 넣고, 인사이트는 sob-vault로 돌아간다.">
+      <defs>
+        <marker id="f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
+        <marker id="f-aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-w"/></marker>
+        <marker id="f-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-l"/></marker>
+      </defs>
+      <text class="hd" x="20" y="30">① 상류 · 기기마다 로컬</text>
+      <text class="hd" x="300" y="30">② 적재 규약</text>
+      <text class="hd" x="540" y="30">③ 하류 · EC2</text>
+      <text class="hd" x="820" y="30">④ 쓰기</text>
+
+      <rect class="box up" x="20" y="48" width="230" height="70" rx="10"/>
+      <text class="t" x="36" y="73">맥 · sob-vault</text>
+      <text class="s" x="36" y="93">일기 · 상담 · 목표 · 보고서 (md)</text>
+      <text class="tag" x="36" y="110">주 1회 + 보내라 할 때</text>
+
+      <rect class="box up" x="20" y="134" width="230" height="70" rx="10"/>
+      <text class="t" x="36" y="159">Claude Code · MCP</text>
+      <text class="s" x="36" y="179">대화 중에 잡은 것 · 링크 저장</text>
+      <text class="tag" x="36" y="196">바로</text>
+
+      <rect class="box later" x="20" y="220" width="230" height="70" rx="10"/>
+      <text class="t" x="36" y="245">휴대폰 앱 · 2단계</text>
+      <text class="s" x="36" y="265">공유 시트로 링크 · 일기</text>
+      <text class="tag" x="36" y="282">링크는 저장하자마자</text>
+
+      <rect class="box later" x="20" y="306" width="230" height="70" rx="10"/>
+      <text class="t" x="36" y="331">맥 앱 · 5단계</text>
+      <text class="s" x="36" y="351">메뉴바 빠른 기록</text>
+      <text class="tag" x="36" y="368">바로</text>
+
+      <path class="ln" d="M250,83 H296" marker-end="url(#f-a)"/>
+      <path class="ln" d="M250,169 H296" marker-end="url(#f-a)"/>
+      <path class="ln l" d="M250,255 H296" marker-end="url(#f-al)"/>
+      <path class="ln l" d="M250,341 H296" marker-end="url(#f-al)"/>
+
+      <rect class="gate" x="300" y="48" width="180" height="328" rx="12"/>
+      <text class="t mono" x="390" y="84" text-anchor="middle">POST /ingest</text>
+      <text class="s" x="390" y="106" text-anchor="middle">적재 규약 v1 · zod 4</text>
+      <line class="sep" x1="318" x2="462" y1="124" y2="124"/>
+      <text class="s" x="390" y="152" text-anchor="middle">id · 기기에서 만든 ULID</text>
+      <text class="s" x="390" y="174" text-anchor="middle">kind · 아홉 종류 + 사건</text>
+      <text class="s" x="390" y="196" text-anchor="middle">hash · 내용 지문</text>
+      <line class="sep" x1="318" x2="462" y1="216" y2="216"/>
+      <text class="s" x="390" y="244" text-anchor="middle">같은 id → 한 번만</text>
+      <text class="s" x="390" y="266" text-anchor="middle">지문이 다르면 → 새 판</text>
+      <line class="sep" x1="318" x2="462" y1="286" y2="286"/>
+      <text class="s" x="390" y="314" text-anchor="middle">응답: 새로 받음 · 이미 있음</text>
+      <text class="s" x="390" y="336" text-anchor="middle">새 판 · 거절(이유)</text>
+
+      <path class="ln" d="M480,83 H536" marker-end="url(#f-a)"/>
+
+      <rect class="box up" x="540" y="48" width="210" height="70" rx="10"/>
+      <text class="t" x="556" y="76">SoB API</text>
+      <text class="s" x="556" y="98">NestJS + Drizzle · 기기별 토큰</text>
+      <path class="ln" d="M645,118 V146" marker-end="url(#f-a)"/>
+
+      <path class="db" d="M540,166 L540,264 A105,16 0 0 0 750,264 L750,166 Z"/>
+      <ellipse class="db" cx="645" cy="166" rx="105" ry="16"/>
+      <text class="t" x="645" y="208" text-anchor="middle">PostgreSQL</text>
+      <text class="s" x="645" y="230" text-anchor="middle">기록 · 판 · 사건</text>
+      <text class="s" x="645" y="250" text-anchor="middle">요약 대기열 · 원문(비공개)</text>
+
+      <path class="ln" d="M750,200 C785,200 785,78 816,78" marker-end="url(#f-a)"/>
+      <path class="ln" d="M750,210 C785,210 785,152 816,152" marker-end="url(#f-a)"/>
+      <path class="ln" d="M750,222 C785,222 785,226 816,226" marker-end="url(#f-a)"/>
+      <path class="ln" d="M750,234 C785,234 785,300 816,300" marker-end="url(#f-a)"/>
+
+      <rect class="box up" x="820" y="48" width="210" height="60" rx="10"/>
+      <text class="t" x="836" y="73">읽기</text>
+      <text class="s" x="836" y="94">휴대폰 · 맥 앱에서</text>
+      <rect class="box up" x="820" y="122" width="210" height="60" rx="10"/>
+      <text class="t" x="836" y="147">보기</text>
+      <text class="s" x="836" y="168">블로그 · blog 표시만</text>
+      <rect class="box up" x="820" y="196" width="210" height="60" rx="10"/>
+      <text class="t" x="836" y="221">찾기</text>
+      <text class="s" x="836" y="242">전문 검색 → 의미 검색</text>
+      <rect class="warmbox" x="820" y="270" width="210" height="60" rx="10"/>
+      <text class="t" x="836" y="295">엮기</text>
+      <text class="s" x="836" y="316">Claude가 MCP로 인사이트</text>
+
+      <path class="ln" d="M715,276 V406" marker-end="url(#f-a)"/>
+      <rect class="box up" x="560" y="410" width="190" height="56" rx="10"/>
+      <text class="t" x="576" y="434">암호화 백업 → S3</text>
+      <text class="s" x="576" y="454">주 1회</text>
+
+      <path class="ln w" d="M585,277 V392 H470 V406" marker-end="url(#f-aw)"/>
+      <text class="tag tagw" x="593" y="340">요약 대기</text>
+      <rect class="warmbox" x="300" y="410" width="220" height="150" rx="12"/>
+      <text class="t" x="316" y="436">맥 요약 작업자</text>
+      <text class="s" x="316" y="460">① 대기열에서 집어 감 (잠금)</text>
+      <text class="s" x="316" y="480">② 코드가 자막 · 본문을 가져옴</text>
+      <text class="s mono" x="316" y="502">③ claude -p --tools ""</text>
+      <text class="s" x="332" y="522">도구 끔 · 개인 설정 · --bare</text>
+      <text class="s" x="316" y="544">④ 요약본(digest) → /ingest</text>
+      <path class="ln w" d="M350,410 V380" marker-end="url(#f-aw)"/>
+      <text class="tag tagw" x="358" y="398">digest</text>
+
+      <path class="ln w" d="M925,330 V596 H8 V83 H16" marker-end="url(#f-aw)"/>
+      <text class="tag tagw" x="560" y="586" text-anchor="middle">⑤ 인사이트 · 돌아보기도 먼저 sob-vault에 md로 남기고 다시 상류로</text>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i class="sw"></i>1단계에서 만드는 길</span>
+    <span><i class="sw l"></i>다음 단계</span>
+    <span><i class="sw w"></i>Claude가 하는 일 (요약 · 인사이트)</span>
+  </div>
+</section>
+
+<!-- 02 PRINCIPLES -->
+<section id="principles">
+  <div class="sec-head">
+    <span class="num">02</span>
+    <h2>원칙 여덟</h2>
+  </div>
+  <div class="grid">
+    <div class="card"><span class="k">1</span><h3>로컬이 상류, DB는 하류</h3><p>원본은 기기의 파일. DB는 모아서 읽기 · 검색 · 시각화 · 조합을 맡는다.</p></div>
+    <div class="card"><span class="k">2</span><h3>기기마다 DB로 바로</h3><p>맥을 거치지 않는다. 공통 형태는 zod 규약 하나 — 이 시스템의 심장.</p></div>
+    <div class="card"><span class="k">3</span><h3>항목마다 고유 id</h3><p>기기에서 만드는 ULID. 같은 id는 한 번만, 지문이 다르면 새 판.</p></div>
+    <div class="card"><span class="k">4</span><h3>쌓는 기록 · 고치는 문서</h3><p>링크 · 일기 · 대화는 어디서나 생긴다. 목표 같은 문서는 한 곳에서만 고친다.</p></div>
+    <div class="card"><span class="k">5</span><h3>바뀌면 사건을 더한다</h3><p>원래 항목은 고치지 않는다. "봤음"도 사건 한 줄. DB가 모아 지금 모습을 만든다.</p></div>
+    <div class="card"><span class="k">6</span><h3>Claude의 결과도 상류로</h3><p>인사이트 · 돌아보기는 먼저 sob-vault에 md로 남기고 다시 흘려보낸다.</p></div>
+    <div class="card"><span class="k">7</span><h3>나무가 아니라 갈래</h3><p>종류 · 축 · 주제 · 태그, 각각 한 층. 새 종류는 필수 필드나 처리가 다를 때만.</p></div>
+    <div class="card"><span class="k">8</span><h3>북마크 앱 + 맥락 앱</h3><p>파일은 올리지 않는다. URL과 메타데이터, 그리고 맥이 붙이는 요약본.</p></div>
+  </div>
+</section>
+
+<!-- 03 FACETS -->
+<section id="facets">
+  <div class="sec-head">
+    <span class="num">03</span>
+    <h2>분류 — 나무가 아니라 갈래 넷</h2>
+    <p class="sub">같은 기록이 여러 곳에 속한다. 나무라면 한 폴더만 골라야 하지만, 갈래는 한 기록이 넷에 동시에 속한다.</p>
+  </div>
+  <div class="example">
+    <span class="lbl">예시 — 스토리 창작법 강의 영상 한 편을 저장하면</span>
+    <div class="chips">
+      <span class="chip on">종류 · bookmark <span class="mono">(format: video)</span></span>
+      <span class="chip on">축 · 영감</span>
+      <span class="chip on">주제 · story-craft</span>
+      <span class="chip on">태그 · 강의</span>
+    </div>
+  </div>
+  <div class="facets">
+    <div class="facet">
+      <h3>종류 <span class="mono" style="font-weight:400;color:var(--muted)">kind</span></h3>
+      <p class="q">어떤 모양의 기록인가</p>
+      <span class="count">아홉 · 닫힘 · 늘리면 규약 판 올림</span>
+      <div class="group"><span class="gname">담기</span><div class="chips"><span class="chip on">bookmark</span></div></div>
+      <div class="group"><span class="gname">쓰기</span><div class="chips"><span class="chip">diary</span><span class="chip">note</span><span class="chip">conversation</span></div></div>
+      <div class="group"><span class="gname">정리</span><div class="chips"><span class="chip warm">digest</span><span class="chip">report</span><span class="chip">doc</span><span class="chip warm">insight</span></div></div>
+      <div class="group"><span class="gname">모으기</span><div class="chips"><span class="chip">topic</span></div></div>
+    </div>
+    <div class="facet">
+      <h3>축 <span class="mono" style="font-weight:400;color:var(--muted)">axes</span></h3>
+      <p class="q">삶의 어느 영역인가</p>
+      <span class="count">다섯 · 고정</span>
+      <div class="chips"><span class="chip">목표</span><span class="chip on">영감</span><span class="chip">마음</span><span class="chip">생활</span><span class="chip">커리어</span></div>
+    </div>
+    <div class="facet">
+      <h3>주제 <span class="mono" style="font-weight:400;color:var(--muted)">topics</span></h3>
+      <p class="q">지금 무엇을 탐구하나</p>
+      <span class="count">여럿 · 생기고 끝남 · 탐구 중 / 쉼 / 끝남</span>
+      <div class="chips"><span class="chip on">story-craft · 탐구 중</span><span class="chip dash">+ 새 주제</span></div>
+    </div>
+    <div class="facet">
+      <h3>태그 <span class="mono" style="font-weight:400;color:var(--muted)">tags</span></h3>
+      <p class="q">그 밖의 표시</p>
+      <span class="count">자유</span>
+      <div class="chips"><span class="chip on">강의</span><span class="chip dash">+ 아무거나</span></div>
+    </div>
+  </div>
+  <p class="note"><b>큰 묶음(담기 · 쓰기 · 정리 · 모으기)은 저장하지 않고 종류에서 계산한다</b> — 묶는 방식을 바꾸고 싶으면 화면 코드만 고친다. 새 종류의 기준: 팟캐스트 → <code>bookmark</code>(format), 인용구 → <code>note</code> + 태그, 책 → 저자 · 읽은 쪽수 같은 필드가 필요해지면 그때 후보. 주제는 한 층으로 시작하고, 묶고 싶어지면 <code>parent</code>를 더한다.</p>
+</section>
+
+<!-- 04 LIFECYCLE -->
+<section id="life">
+  <div class="sec-head">
+    <span class="num">04</span>
+    <h2>북마크 한 개의 일생</h2>
+    <p class="sub">저장은 바로, 요약은 맥이 틈틈이. 북마크는 휴대폰에서 "요약 대기"로 보이다가 맥 작업자가 처리하면 요약본이 붙는다.</p>
+  </div>
+  <div class="fig life">
+    <svg class="dg" viewBox="0 0 1000 320" role="img" aria-label="북마크 저장 후 요약 대기, 작업자가 집어 가서 깊은 요약본이나 얕은 요약본을 만들고, 실패하면 다시 대기로. 내 상태는 안 봄에서 봤음, 다시 볼 것으로 사건을 통해 바뀐다.">
+      <defs>
+        <marker id="l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
+        <marker id="l-aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-w"/></marker>
+        <marker id="l-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-l"/></marker>
+      </defs>
+      <text class="hd" x="10" y="22">요약 — DB 대기열 · 맥 작업자가 처리</text>
+      <rect class="box up" x="10" y="80" width="120" height="44" rx="22"/>
+      <text class="t" x="70" y="107" text-anchor="middle">북마크 저장</text>
+      <path class="ln" d="M130,102 H166" marker-end="url(#l-a)"/>
+      <rect class="box up" x="170" y="80" width="130" height="44" rx="22"/>
+      <text class="t" x="235" y="107" text-anchor="middle">요약 대기</text>
+      <path class="ln" d="M300,102 H336" marker-end="url(#l-a)"/>
+      <rect class="box up" x="340" y="80" width="150" height="44" rx="22"/>
+      <text class="t" x="415" y="107" text-anchor="middle">작업자가 집어 감</text>
+      <path class="ln w" d="M490,96 C525,96 525,60 556,60" marker-end="url(#l-aw)"/>
+      <path class="ln w" d="M490,108 C525,108 525,144 556,144" marker-end="url(#l-aw)"/>
+      <rect class="warmbox" x="560" y="34" width="200" height="52" rx="14"/>
+      <text class="t" x="660" y="56" text-anchor="middle">깊은 요약본</text>
+      <text class="s" x="660" y="75" text-anchor="middle">자막 · 본문으로</text>
+      <rect class="warmbox" x="560" y="118" width="200" height="52" rx="14"/>
+      <text class="t" x="660" y="140" text-anchor="middle">얕은 요약본</text>
+      <text class="s" x="660" y="159" text-anchor="middle">자막 없음 → 제목 · 설명으로</text>
+      <path class="ln l" d="M760,60 C780,60 780,94 796,94" marker-end="url(#l-al)"/>
+      <path class="ln l" d="M760,144 C780,144 780,112 796,112" marker-end="url(#l-al)"/>
+      <rect class="box later" x="800" y="76" width="190" height="52" rx="14"/>
+      <text class="t" x="895" y="98" text-anchor="middle">다시 만들 수 있음</text>
+      <text class="s" x="895" y="117" text-anchor="middle">더 좋은 모델 → 새 판</text>
+      <path class="ln l" d="M415,124 C415,182 235,182 235,128" marker-end="url(#l-al)"/>
+      <text class="s" x="325" y="198" text-anchor="middle">실패 · 잠금 만료 → 다시 대기</text>
+
+      <line class="sep2" x1="10" x2="990" y1="214" y2="214"/>
+      <text class="hd" x="10" y="242">내 상태 — 원래 북마크는 고치지 않고 사건을 더한다</text>
+      <rect class="box up" x="10" y="258" width="110" height="44" rx="22"/>
+      <text class="t" x="65" y="285" text-anchor="middle">안 봄</text>
+      <path class="ln" d="M120,280 H196" marker-end="url(#l-a)"/>
+      <text class="tag mono" x="158" y="272" text-anchor="middle">status</text>
+      <rect class="box up" x="200" y="258" width="110" height="44" rx="22"/>
+      <text class="t" x="255" y="285" text-anchor="middle">봤음</text>
+      <path class="ln" d="M310,280 H386" marker-end="url(#l-a)"/>
+      <text class="tag mono" x="348" y="272" text-anchor="middle">status</text>
+      <rect class="box up" x="390" y="258" width="130" height="44" rx="22"/>
+      <text class="t" x="455" y="285" text-anchor="middle">다시 볼 것</text>
+      <rect class="box up" x="560" y="252" width="430" height="56" rx="12"/>
+      <text class="t" x="576" y="275">같은 URL을 또 저장 → <tspan class="mono">resaved</tspan> 사건</text>
+      <text class="s" x="576" y="296">여러 번 저장한 것 = 마음이 계속 가는 것. 돌아보기의 신호</text>
+    </svg>
+  </div>
+  <div class="two">
+    <div class="card">
+      <span class="k">① 북마크 — 내가 저장한 것</span>
+      <p><code>url</code>, 중복 판별용 <code>canonical_url</code>(추적 꼬리를 뗀 주소), <code>format</code> · 사이트 · 제목 · 채널 · 길이 · 썸네일은 자동. <b style="color:var(--fg)">왜 저장했는지 한 줄(<code>note</code>)</b>이 제일 값진 맥락이다.</p>
+    </div>
+    <div class="card warm">
+      <span class="k" style="color:var(--warm)">② 요약본 — 기계가 만든 문서</span>
+      <p><b style="color:var(--fg)">무슨 내용인지 + 나와 어떻게 닿는지</b>(주제 · 목표). <code>made_by</code>를 남기고 다시 만들면 새 판. 원문(자막 · 본문)은 비공개로 따로 보관 — 링크가 죽어도 남고, 블로그에는 절대 안 나간다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 CONTRACT -->
+<section id="contract">
+  <div class="sec-head">
+    <span class="num">05</span>
+    <h2>적재 규약 v1</h2>
+    <p class="sub">모든 창구가 같은 모양으로 보낸다. 로컬 md의 머리말도 같은 필드 이름을 써서, 파일이 곧 규약 모양이다. 예시는 전부 지어낸 것.</p>
+  </div>
+  <div class="two">
+    <div>
+      <p class="cap">휴대폰이 보내는 묶음 — 북마크 하나 + 사건 하나</p>
+<pre>{
+  "schema": 1,
+  "device": "iphone",
+  "sent_at": "2026-12-03T21:10:04+09:00",
+  "items": [
+    {
+      "id": "01JEXAMPLE0000000000000001",
+      "kind": "bookmark",
+      "created_at": "2026-12-03T21:10:00+09:00",
+      "source": "iphone:share",
+      "url": "https://www.youtube.com/watch?v=EXAMPLE",
+      "note": "(예시) 갈등을 쌓는 순서 설명이 좋았음",
+      "status": "unseen",
+      "axes": ["영감"],
+      "topics": ["story-craft"],
+      "tags": ["강의"],
+      "visibility": "private",
+      "hash": "sha256:…"
+    },
+    {
+      "id": "01JEXAMPLE0000000000000003",
+      "kind": "event",
+      "ref": "01JEXAMPLE0000000000000001",
+      "type": "status",
+      "change": { "status": "seen" },
+      "note": "(예시) 본 뒤 한 줄"
+    }
+  ]
+}</pre>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div>
+        <p class="cap">맥 요약 작업자가 보내는 묶음 — 요약본</p>
+<pre>{
+  "schema": 1,
+  "device": "mac-digester",
+  "items": [{
+    "id": "01JEXAMPLE0000000000000004",
+    "kind": "digest",
+    "ref": "01JEXAMPLE0000000000000001",
+    "depth": "deep",
+    "made_by": "mac-digester · claude",
+    "body": "## 무슨 내용인지\n…\n## 나와 어떻게 닿는지\n…",
+    "topics": ["story-craft"],
+    "visibility": "private",
+    "hash": "sha256:…"
+  }]
+}</pre>
+      </div>
+      <div>
+        <p class="cap">sob-vault의 md — 머리말 = 규약</p>
+<pre>---
+id: 01JEXAMPLE0000000000000005
+kind: diary
+created_at: 2026-12-03T23:10:00+09:00
+axes: [마음, 생활]
+visibility: private
+---
+<span class="cmt">(본문 — 마크다운)</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>공통 필드</th><th>뜻</th><th>필수</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>기기에서 만드는 ULID · 시간순으로 정렬된다</td><td>✓</td></tr>
+        <tr><td><code>kind</code></td><td>아홉 종류 가운데 하나, 또는 <code>event</code>(사건)</td><td>✓</td></tr>
+        <tr><td><code>created_at</code></td><td>언제 생긴 기록인지 (시간대 포함)</td><td>✓</td></tr>
+        <tr><td><code>source</code></td><td>어디서 왔는지 — <code>iphone:share</code>, <code>sob-vault:sessions/….md</code></td><td>✓</td></tr>
+        <tr><td><code>hash</code></td><td>내용 지문 — 같은 id인데 지문이 다르면 새 판</td><td>✓</td></tr>
+        <tr><td><code>axes</code> · <code>topics</code> · <code>tags</code></td><td>갈래 셋 (종류는 <code>kind</code>)</td><td></td></tr>
+        <tr><td><code>visibility</code></td><td><code>private</code>(기본) · <code>blog</code> — 블로그엔 blog만 나간다</td><td></td></tr>
+        <tr><td><code>title</code> · <code>body</code></td><td>제목 · 마크다운 본문</td><td>종류마다</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>종류</th><th>묶음</th><th>꼭 있어야 하는 것</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><code>bookmark</code></td><td>담기</td><td><code>url</code> — 나머지 메타데이터는 자동</td><td>안 봄 · 봤음 · 다시 볼 것</td></tr>
+        <tr><td><code>diary</code> · <code>note</code> · <code>conversation</code></td><td>쓰기</td><td><code>body</code></td><td>—</td></tr>
+        <tr><td><code>digest</code></td><td>정리</td><td><code>ref</code>(북마크 id) · <code>body</code> · <code>made_by</code></td><td>깊은 · 얕은</td></tr>
+        <tr><td><code>report</code> · <code>doc</code></td><td>정리</td><td><code>title</code> · <code>body</code> — doc은 고칠 때마다 새 판</td><td>—</td></tr>
+        <tr><td><code>insight</code></td><td>정리</td><td><code>body</code> · <code>sources</code>(근거로 쓴 기록 id들)</td><td>—</td></tr>
+        <tr><td><code>topic</code></td><td>모으기</td><td><code>title</code> · <code>slug</code>(짧은 이름)</td><td>탐구 중 · 쉼 · 끝남</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <span class="k">사건 (event)</span>
+      <p><code>{ id, ref, type, change, note }</code></p>
+      <div class="chips"><span class="chip">status</span><span class="chip">axes</span><span class="chip">topics</span><span class="chip">visibility</span><span class="chip">resaved</span><span class="chip warm">delete — 본문까지 실제로 지움</span></div>
+    </div>
+    <div class="card">
+      <span class="k">서버의 대답 (항목마다)</span>
+      <div class="chips"><span class="chip on">새로 받음</span><span class="chip">이미 있음</span><span class="chip">새 판</span><span class="chip warm">거절(이유)</span></div>
+      <p>기기는 확인받은 것만 "보냄"으로 표시한다. 중간에 끊겨도 다음에 이어서 보낸다.</p>
+    </div>
+  </div>
+  <p class="note"><b>insight는 근거를 단다.</b> 인사이트마다 어느 기록에서 나왔는지(<code>sources</code>)를 남겨, 거슬러 올라갈 수 있게 한다 — 이름 그대로 Sources of Bumang. 만드는 순서: 지어낸 예시 → zod 4 스키마 → 시험(좋은 예시는 통과, 나쁜 예시는 이유와 함께 거절) → JSON Schema 내보내기(TypeScript가 아닌 창구용).</p>
+</section>
+
+<!-- 06 DB -->
+<section id="db">
+  <div class="sec-head">
+    <span class="num">06</span>
+    <h2>DB 모양 (초안)</h2>
+    <p class="sub">2단계(API)에서 확정한다. 판과 사건을 쌓고, 지금 모습은 계산한다.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><span class="tbl">entries</span><ul class="cols"><li>id (ULID)</li><li>kind · created_at</li><li>current_rev</li><li>visibility · deleted_at</li></ul></div>
+    <div class="card"><span class="tbl">revisions</span><ul class="cols"><li>entry_id · rev</li><li>hash</li><li>payload (jsonb)</li><li>received_at</li></ul></div>
+    <div class="card"><span class="tbl">events</span><ul class="cols"><li>id · ref → entries</li><li>type · change (jsonb)</li><li>note · at · device</li></ul></div>
+    <div class="card"><span class="tbl">entry_state<span class="badge calc">계산</span></span><ul class="cols"><li>status · axes</li><li>topics · tags</li><li>사건을 모아 만든 지금 모습</li></ul></div>
+    <div class="card warm"><span class="tbl">digest_jobs</span><ul class="cols"><li>bookmark_id</li><li>state: 대기 · 잡힘 · 끝 · 실패</li><li>claimed_by · lease_until</li><li>attempts · error</li></ul></div>
+    <div class="card warm"><span class="tbl">source_texts<span class="badge">비공개</span></span><ul class="cols"><li>bookmark_id</li><li>text</li><li>method: 자막 · 본문</li><li>fetched_at</li></ul></div>
+    <div class="card"><span class="tbl">devices</span><ul class="cols"><li>id · name</li><li>token_hash</li><li>last_seen</li></ul></div>
+  </div>
+  <p class="note">검색은 PostgreSQL 전문 검색으로 시작하고, 뜻으로 찾기(pgvector)는 나중에 붙인다.</p>
+</section>
+
+<!-- 07 ROADMAP -->
+<section id="roadmap">
+  <div class="sec-head">
+    <span class="num">07</span>
+    <h2>1단계 — 맥에서 쌓은 게 DB에 들어가고, Claude가 찾는다</h2>
+  </div>
+  <ol class="track">
+    <li><span class="dot">1</span><div class="step"><span class="path">packages/contract</span><h3>적재 규약 v1</h3><p>지어낸 예시(종류마다 + 상태 바꾸기 · 새 판 · 지우기) → zod 4 스키마 → 시험 → JSON Schema 내보내기.</p></div></li>
+    <li><span class="dot">2</span><div class="step"><span class="path">apps/api + 로컬 DB</span><h3>API와 DB</h3><p>NestJS + Drizzle + PostgreSQL(로컬 5435, API 3400). <code>POST /ingest</code>(멱등 · 새 판), <code>GET /entries</code>(종류 · 축 · 주제 · 상태 · 검색어 · 기간), 기기별 토큰(해시로 저장).</p></div></li>
+    <li><span class="dot">3</span><div class="step"><span class="path">apps/mcp</span><h3>Claude Code용 MCP</h3><p><code>sob_add</code> · <code>sob_search</code> · <code>sob_get</code> · <code>sob_mark</code> · <code>sob_push</code> · <code>sob_digest</code>. 개인 설정 세션에만 등록.</p></div></li>
+    <li><span class="dot">4</span><div class="step"><span class="path">tools/vault-sync</span><h3>sob-vault 적재</h3><p>md → 규약 → <code>/ingest</code>. 머리말에 id가 없으면 만들어 파일에 적는다. launchd로 주 1회 + 보내라 할 때.</p></div></li>
+    <li><span class="dot">5</span><div class="step"><span class="path">배포 · 백업</span><h3>EC2에 올리기</h3><p>블로그와 데이터베이스 · 역할을 나누고 DB 포트는 닫는다. Cloudflare 뒤 하위 도메인. 주 1회 암호화 백업 → S3.</p></div></li>
+    <li><span class="dot w">6</span><div class="step"><span class="path" style="color:var(--warm)">tools/digester</span><h3>맥 요약 작업자</h3><p>대기열 집기(잠금) → 원문 가져오기 → <code>claude -p --tools ""</code> → zod 검사 → <code>/ingest</code>. launchd로 몇 시간마다 + <code>sob_digest</code>로 요청 시.</p></div></li>
+  </ol>
+  <div class="done">
+    <h3>1단계가 끝나면</h3>
+    <ul>
+      <li>sob-vault의 기록이 DB에 들어가 있다.</li>
+      <li>Claude Code가 MCP로 찾고 · 더하고 · 상태를 바꾼다.</li>
+      <li>링크를 주면 북마크로 저장되고, 맥 작업자가 요약본을 붙인다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 08 LATER -->
+<section id="later">
+  <div class="sec-head">
+    <span class="num">08</span>
+    <h2>그다음</h2>
+  </div>
+  <div class="grid">
+    <div class="card dash"><span class="k">2단계</span><h3>휴대폰 앱 (Expo)</h3><p>공유 시트로 링크를 저장하자마자 올리기, 일기, 안 본 목록, 요약본 보기.</p></div>
+    <div class="card dash"><span class="k">3단계</span><h3>돌아보기 · 인사이트</h3><p>주간 · 월간 돌아보기를 MCP로. 결과는 sob-vault에 md로 남기고 다시 흘려보낸다.</p></div>
+    <div class="card dash"><span class="k">4단계</span><h3>블로그 시각화</h3><p>나만 보는 페이지. 공개 화면에는 <code>visibility: blog</code>만.</p></div>
+    <div class="card dash"><span class="k">5단계</span><h3>맥 앱</h3><p>메뉴바에서 빠르게 기록.</p></div>
+  </div>
+</section>
+
+<!-- 09 RULES -->
+<section id="rules">
+  <div class="sec-head">
+    <span class="num">09</span>
+    <h2>지킬 것 — 데이터와 비밀</h2>
+  </div>
+  <ul class="rules">
+    <li><b>레포는 공개다.</b><span>실제 기록 · 토큰 · 기기 키 · DB 덤프는 넣지 않는다. 예시와 시험 데이터는 전부 지어낸 것. 커밋 전에 비밀 점검.</span></li>
+    <li><b>요약 작업자는 도구를 전부 끈다.</b><span>요약할 글은 남이 쓴 것이라 그 안에 지시가 숨어 있을 수 있다. 원문 가져오기와 DB 쓰기는 코드가 하고, Claude는 글을 받아 요약만 돌려준다.</span></li>
+    <li><b>MCP는 개인 설정 세션에만.</b><span>개인 기록을 읽는 도구라 다른 설정에는 등록하지 않는다.</span></li>
+    <li><b>서버는 나 한 사람용.</b><span>블로그와 데이터베이스 · 역할을 나누고, DB 포트는 밖에 열지 않는다. 기기별 토큰은 해시로 저장. 백업은 암호화.</span></li>
+    <li><b>지우기는 진짜로.</b><span><code>delete</code> 사건이 오면 본문과 원문까지 지운다. 남는 건 id뿐 — "쌓기만 한다"의 유일한 예외.</span></li>
+  </ul>
+</section>
+
+<!-- 10 OPEN -->
+<section id="open">
+  <div class="sec-head">
+    <span class="num">10</span>
+    <h2>열린 질문</h2>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>DB 자리</h3><p>블로그 PostgreSQL 안에 데이터베이스 · 역할만 따로(메모리 아낌) / 컨테이너 따로.</p></div>
+    <div class="card"><h3>도메인</h3><p>예: <code>sob.bumang.xyz</code></p></div>
+    <div class="card"><h3>대화 원문 → md</h3><p>Claude와의 대화 원문(jsonl)을 md로 정제하는 방식과 시점.</p></div>
+    <div class="card"><h3>EC2 작업자</h3><p>저장하자마자 요약을 보고 싶어지면, 같은 대기열에 서버 작업자를 붙일지.</p></div>
+  </div>
+</section>
+
+<!-- 11 LOG -->
+<section id="log">
+  <div class="sec-head">
+    <span class="num">11</span>
+    <h2>오늘 정한 것 · 2026-12-03</h2>
+  </div>
+  <ol class="timeline">
+    <li><span class="tdot">1</span><div class="tbody">SoB 시작 — 남의 앱이 아니라 <b>내 DB</b>. 창구 넷 <span>(Claude Code · 휴대폰 · 맥 앱 · 블로그)</span></div></li>
+    <li><span class="tdot">2</span><div class="tbody"><b>로컬이 상류, DB는 하류</b> <span>— "DB가 정본" 안을 뒤집음</span></div></li>
+    <li><span class="tdot">3</span><div class="tbody">기기마다 공통 형태로 <b>DB에 바로</b> <span>— 맥을 거치지 않음</span></div></li>
+    <li><span class="tdot">4</span><div class="tbody">맥 보관소 이름 <b>sob-vault</b> <span>— 이름 바꾸기까지 끝냄</span></div></li>
+    <li><span class="tdot">5</span><div class="tbody"><b>지금 🔥</b>, 레포 <code>sources-of-bumang</code> <span>· 동기화는 주 1회 + 요청 시, 휴대폰 링크는 바로</span></div></li>
+    <li><span class="tdot">6</span><div class="tbody">GitHub <b>공개</b></div></li>
+    <li><span class="tdot">7</span><div class="tbody">규약 방향 <span>— 축 다섯 고정 · 기본 private · 지우기는 진짜로 · 머리말 = 규약 · zod 4</span></div></li>
+    <li><span class="tdot">8</span><div class="tbody">제품 정의 — <b>북마크 앱이면서 내 맥락 앱</b></div></li>
+    <li><span class="tdot">9</span><div class="tbody">규약 보강 — <b>bookmark · digest · topic</b>, 갈래 넷, <b>요약은 맥 대기열</b>, pnpm</div></li>
+  </ol>
+</section>
+
+<footer>
+  결정의 정본은 <code>PLANNING.md</code>, 원칙은 <code>CLAUDE.md</code>. 이 문서는 2026-12-03 기준 계획 스냅샷이다.
+</footer>
+
+</div>
+</body>
+</html>
