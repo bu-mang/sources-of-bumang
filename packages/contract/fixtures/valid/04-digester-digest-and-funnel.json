@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "device": "mac-digester",
+  "sent_at": "2026-12-07T13:05:44+09:00",
+  "items": [
+    {
+      "id": "01JFB6B4C6D8E0F2G4H6J8K0M3",
+      "kind": "digest",
+      "ref": "01JFB3M7Q2K8X5N4R6T9V0W1YZ",
+      "created_at": "2026-12-07T13:05:40+09:00",
+      "source": "digester:youtube-transcript",
+      "made_by": "claude-opus-5-5",
+      "depth": "deep",
+      "title": "장면 전환을 설계하는 세 가지 방법",
+      "body": "## 한 줄\n장면 전환은 감정의 방향을 바꾸는 도구다.\n\n## 요점\n- 소리로 먼저 넘긴다\n- 같은 모양으로 잇는다\n- 시선으로 넘긴다\n\n## 저장 이유와 닿는 곳\n- 12:40부터 장면 전환 이야기"
+    },
+    {
+      "id": "01JFB6B4C6D8E0F2G4H6J8K0M4",
+      "kind": "event",
+      "ref": "01JFB5N3P5Q7R9S1T3V5W7X9Y1",
+      "created_at": "2026-12-07T13:05:41+09:00",
+      "type": "axes",
+      "change": { "axes": ["마음", "생활"] }
+    },
+    {
+      "id": "01JFB6B4C6D8E0F2G4H6J8K0M5",
+      "kind": "event",
+      "ref": "01JFB5N3P5Q7R9S1T3V5W7X9Y1",
+      "created_at": "2026-12-07T13:05:41+09:00",
+      "type": "tags",
+      "change": { "tags": ["산책", "쉼"] }
+    },
+    {
+      "id": "01JFB6B4C6D8E0F2G4H6J8K0M6",
+      "kind": "event",
+      "ref": "01JFB3M7Q2K8X5N4R6T9V0W1YZ",
+      "created_at": "2026-12-07T13:05:42+09:00",
+      "type": "tags",
+      "change": { "tags": ["강의", "연출"] }
+    }
+  ]
+}

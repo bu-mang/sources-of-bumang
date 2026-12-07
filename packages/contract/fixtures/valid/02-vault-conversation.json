@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "device": "mac",
+  "sent_at": "2026-12-07T10:00:00+09:00",
+  "items": [
+    {
+      "id": "01JFB4A2C6D8E0F2G4H6J8K0M2",
+      "kind": "conversation",
+      "created_at": "2026-11-20T22:40:00+09:00",
+      "source": "sob-vault:sessions/2026-11-20-weekend-routine.md",
+      "title": "2026-11-20 · 주말 루틴 다시 짜기",
+      "body": "## 상황 (본인이 말한 것)\n- \"주말에 쉬어도 쉰 것 같지 않아\"\n\n## 합의\n- 토요일 오전은 비워 둔다.",
+      "axes": ["생활"],
+      "topics": ["weekend-routine"],
+      "tags": ["상담"]
+    }
+  ]
+}

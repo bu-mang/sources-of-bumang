@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "device": "phone",
+  "sent_at": "2026-12-06T23:31:00+09:00",
+  "items": [
+    {
+      "id": "01JFB5N3P5Q7R9S1T3V5W7X9Y1",
+      "kind": "diary",
+      "created_at": "2026-12-06T23:30:00+09:00",
+      "source": "phone:app",
+      "body": "일찍 들어와서 산책을 길게 했다. 머리가 좀 비워졌다."
+    }
+  ]
+}

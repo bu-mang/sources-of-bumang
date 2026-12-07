@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "device": "phone",
+  "sent_at": "2026-12-07T08:41:10+09:00",
+  "items": [
+    {
+      "id": "01JFB3M7Q2K8X5N4R6T9V0W1YZ",
+      "kind": "bookmark",
+      "created_at": "2026-12-07T08:41:02+09:00",
+      "source": "phone:share",
+      "url": "https://www.youtube.com/watch?v=EXAMPLE123",
+      "note": "장면 전환 설명이 좋아서",
+      "axes": ["영감"],
+      "topics": ["story-craft"]
+    }
+  ]
+}
