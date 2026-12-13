@@ -27,7 +27,7 @@
 - `.env`, 토큰, 기기 키, DB 덤프는 커밋하지 않는다. 커밋 전에 비밀 점검을 한다.
 - 개인 기록을 읽는 MCP 서버는 **개인 설정 세션**(`~/.claude-personal`)에만 연결한다. 회사 계정이 쓰는 `~/.claude`에는 등록하지 않는다. bumang-workspace(`~/Work/private`) 전체가 `.envrc`로 개인 설정을 쓴다(12-07).
 - MCP 로그인은 **유저가 터미널에서 직접**(`pnpm mcp login`) 한다. 비밀번호를 Claude 대화에 넣지 않는다. 토큰은 맥 키체인에만 둔다.
-- **요약 · 분류 작업자는 Claude Code를 도구를 전부 끈 채**(`claude -p --tools ""`, 개인 설정, `--bare`) 돌린다. 요약할 글은 남이 쓴 것이라 그 안의 지시를 따르게 두지 않는다. 원문 가져오기와 DB 쓰기는 코드가 한다.
+- **요약 · 분류 작업자는 Claude Code를 도구를 전부 끈 채**(`claude -p --tools ""`에 설정 · MCP · 스킬도 끔, 개인 설정) 돌린다. 옵션은 `tools/digester/src/claude.ts`의 `LOCKED` — 빼지 않는다(`--bare`는 구독 로그인을 못 써서 안 쓴다). 요약할 글은 남이 쓴 것이라 그 안의 지시를 따르게 두지 않는다. 원문 가져오기와 DB 쓰기는 코드가 한다.
 - 서버: DB는 블로그와 데이터베이스 · 역할을 나눈다. DB 포트는 밖에 열지 않는다. API는 나 한 사람만 쓴다 — 내 아이디 · 비밀번호로 로그인한 기기마다 세션, 로그인은 허용한 지역에서만. 백업은 암호화한다.
 
 ## 구조 (계획 — 1단계에서 만든다)
@@ -36,10 +36,10 @@
 sources-of-bumang/
 ├── packages/contract/   # zod 적재 규약 (entry · event · ingest 묶음) — 모든 창구가 공유
 ├── apps/api/            # NestJS + Drizzle + PostgreSQL — /ingest(2-a ✓), /entries · /entries/:id(2-b ✓), /auth 로그인 · 세션(2-c ✓)
-├── apps/mcp/            # Claude Code용 MCP 서버(3 ✓) — sob_add · sob_search · sob_get · sob_mark · sob_push (sob_digest는 6번에서)
-├── packages/client/     # 맥에서 API를 부르는 공통 층 — 키체인 토큰 · 묶음 보내기(MCP와 vault-sync가 같이 씀)
+├── apps/mcp/            # Claude Code용 MCP 서버(3 ✓) — sob_add · sob_search · sob_get · sob_mark · sob_push · sob_digest
+├── packages/client/     # 맥에서 API를 부르는 공통 층 — 키체인 토큰 · 묶음 보내기(MCP · vault-sync · digester가 같이 씀)
 ├── tools/vault-sync/    # sob-vault의 md → 규약 → /ingest (4 ✓, 명시적 · 주 1회 자동은 배포 뒤 켬)
-├── tools/digester/      # 맥 요약 · 분류 작업자 — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest
+├── tools/digester/      # 맥 요약 · 분류 작업자(6) — 대기열 → 원문 → claude -p(도구 끔) → 요약본 · 분류 사건 /ingest. 구조: docs/digester.html
 ├── apps/mobile/         # (2단계) Expo — 공유 시트로 링크·영상 바로 올리기, 일기, 안 본 목록
 └── apps/mac/            # (5단계) 메뉴바 빠른 기록
 ```
@@ -57,6 +57,7 @@ sources-of-bumang/
 - 인증: 모든 길은 세션이 있어야 한다(`/health` · `/auth/login`만 열림). 계정 · 지역 스위치 · 세션은 서버 명령 `pnpm auth set-password` · `pnpm auth policy [kr | open [시간] | allowlist <IP·대역> …]` · `pnpm auth sessions` · `pnpm auth revoke <세션 id | 기기>` · `pnpm auth bans` · `pnpm auth unban <IP>`(5번 틀린 IP의 밴 풀기) · `pnpm auth unlock`(계정 전체 잠금 풀기) · `pnpm auth log [줄 수]`(감사 로그). 비밀번호는 시험에도 지어낸 것만 쓴다.
 - MCP: `pnpm mcp login` · `pnpm mcp status` · `pnpm mcp logout`(토큰은 맥 키체인, `SOB_API_URL`로 다른 API). Claude Code에는 개인 설정에 `sob`로 등록돼 있다(`node apps/mcp/dist/main.js` — MCP 코드를 바꾸면 `pnpm build` 뒤 세션을 다시 켠다). API가 떠 있어야 한다(5번 배포 전엔 `pnpm api:start`).
 - 보관소 보내기: `pnpm vault push` · `pnpm vault push --dry-run`(미리 보기) · `pnpm vault schedule on | off`(매주 일요일 21시 — 5번 배포 뒤 `SOB_API_URL`을 서버로 해서 켠다). 로그인은 MCP와 같이 쓴다. 보관소는 이 레포 옆의 `sob-vault`(`SOB_VAULT_DIR`로 바꿈). 폴더 → 종류 표는 `tools/vault-sync/src/vault.ts`.
+- 요약 · 분류 작업자: `pnpm digest login | status | logout | queue | run [개수] | retry | schedule on | off`(세 시간마다). MCP와 달리 **작업자 기기 `mac-digester`로 따로 로그인**한다. 맥에 `yt-dlp`(Homebrew)가 있어야 한다. 모델은 `SOB_DIGEST_MODEL`(기본 `sonnet`).
 
 ## 일하는 법
 
