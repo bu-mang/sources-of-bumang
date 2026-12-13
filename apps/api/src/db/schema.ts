@@ -1,6 +1,6 @@
 // SoB DB 표 — 정본 설명은 PLANNING.md "DB 기록 구조 (C안)".
 // revisions = 모든 판을 쌓는 장부(INSERT만), entries = 지금 내용을 펼쳐 둔 보기.
-import { ACTORS, AUTH_EVENTS, EVENT_TYPES, KINDS, LOGIN_MODES, VISIBILITIES } from "@sob/contract";
+import { ACTORS, AUTH_EVENTS, EVENT_TYPES, JOB_STATES, JOB_TASKS, KINDS, LOGIN_MODES, SOURCE_METHODS, VISIBILITIES } from "@sob/contract";
 import { sql } from "drizzle-orm";
 import { check, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
@@ -133,10 +133,7 @@ export const entryState = pgTable(
   ],
 );
 
-export const JOB_TASKS = ["digest", "classify"] as const;
-export const JOB_STATES = ["queued", "taken", "done", "failed", "canceled"] as const;
-
-/** 요약 · 분류 대기열 — 맥 작업자(6번)가 집어 간다. */
+/** 요약 · 분류 대기열 — 맥 작업자(tools/digester)가 집어 간다. */
 export const digestJobs = pgTable(
   "digest_jobs",
   {
@@ -148,6 +145,7 @@ export const digestJobs = pgTable(
     task: text("task", { enum: JOB_TASKS }).notNull(),
     state: text("state", { enum: JOB_STATES }).notNull().default("queued"),
     claimedBy: text("claimed_by"),
+    /** taken이면 잠금이 풀리는 시각, queued면 이 시각 전에는 다시 집지 않는다(실패 뒤 쉬는 시간) */
     leaseUntil: at("lease_until"),
     attempts: integer("attempts").notNull().default(0),
     error: text("error"),
@@ -161,13 +159,13 @@ export const digestJobs = pgTable(
   ],
 );
 
-/** 원문(자막 · 본문) — 비공개. 6번에서 채운다. */
+/** 원문(자막 · 본문) — 비공개. 맥 작업자가 채운다. 조회 답에는 싣지 않는다. */
 export const sourceTexts = pgTable("source_texts", {
   entryId: text("entry_id")
     .primaryKey()
     .references(() => entries.id),
   text: text("text").notNull(),
-  method: text("method", { enum: ["transcript", "article"] }).notNull(),
+  method: text("method", { enum: SOURCE_METHODS }).notNull(),
   fetchedAt: at("fetched_at").notNull().defaultNow(),
 });
 

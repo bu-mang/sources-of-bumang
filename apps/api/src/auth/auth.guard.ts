@@ -49,3 +49,8 @@ export const Auth = createParamDecorator((_: unknown, context: ExecutionContext)
 export function requireMe(auth: AuthContext): void {
   if (auth.device.actor !== "me") throw new ForbiddenException({ error: "내 기기만 할 수 있음 — AI 기기는 못 함" });
 }
+
+/** 일감 집기 · 끝내기는 작업자(AI 기기)만 — 내 기기로 집으면 AI가 쓴 값이 내 값으로 남는다. */
+export function requireWorker(auth: AuthContext): void {
+  if (auth.device.actor !== "auto") throw new ForbiddenException({ error: "작업자 기기(mac-digester)만 할 수 있음" });
+}

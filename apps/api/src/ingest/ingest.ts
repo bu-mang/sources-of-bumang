@@ -92,6 +92,11 @@ async function applyEntry(tx: Tx, item: Entry, device: Device): Promise<Outcome>
   if (device.actor !== "me" && item.visibility === "blog") {
     throw new Rejection("AI 기기는 blog 공개로 저장할 수 없음 — 공개는 내가 정한다");
   }
+  if (item.kind === "digest") {
+    // 요약하는 사이 북마크가 지워졌으면 받지 않는다 — 지운 내용이 요약본으로 되살아나지 않게.
+    const [target] = await tx.select({ deletedAt: entries.deletedAt }).from(entries).where(eq(entries.id, item.ref)).for("update");
+    if (target?.deletedAt) throw new Rejection("지워진 기록에는 요약본을 붙일 수 없음");
+  }
   const hash = contentHash(item);
   const content = splitContent(item);
   const key = item.kind === "bookmark" ? urlKey(item.url) : null;
@@ -170,7 +175,7 @@ async function mergeIntoSameUrl(
 }
 
 /**
- * 대기열에 일감 넣기 (처리는 1단계 6번 맥 작업자).
+ * 대기열에 일감 넣기 (처리는 맥 작업자 tools/digester).
  * - 북마크 → digest(요약 + 분류)
  * - 축 · 주제 · 태그 중 빈 칸이 있는 기록 → classify(깔때기). 요약본 · 주제는 빼고, 작업자(auto)가 보낸 건 넣지 않는다.
  */
