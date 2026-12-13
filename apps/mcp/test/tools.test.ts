@@ -2,10 +2,11 @@ import { InMemoryTransport, McpServer } from "@modelcontextprotocol/server";
 import { Timestamp, checkEnvelope, type EntryDetail, type EntryView, type IngestResult, type ItemInput, type ListResponse } from "@sob/contract";
 import { describe, expect, it } from "vitest";
 import { ApiError, DEVICE, isoNow, type Api } from "@sob/client";
-import { INSTRUCTIONS, add, get, mark, push, registerTools, search } from "../src/tools.js";
+import { INSTRUCTIONS, add, digest, get, mark, push, registerTools, search } from "../src/tools.js";
 
 // 지어낸 값만 쓴다.
 const ID = "01JFE0000000000000000000AA";
+const STATUS = { queued: 2, taken: 0, done: 5, failed: 1, failures: [] };
 const OTHER = "01JFE0000000000000000000BB";
 
 function view(over: Partial<EntryView> = {}): EntryView {
@@ -174,7 +175,10 @@ describe("MCP로 부르기", () => {
   async function connect() {
     const server = new McpServer({ name: "sob", version: "0.0.1" }, { instructions: INSTRUCTIONS });
     const f = fakeApi();
-    registerTools(server, f.api, async () => ({ created: ["notes/a.md"], revised: [], exists: [], problems: [], headed: [] }));
+    registerTools(server, f.api, async () => ({ created: ["notes/a.md"], revised: [], exists: [], problems: [], headed: [] }), {
+      run: async () => ({ done: [], stopped: null }),
+      status: async () => STATUS,
+    });
     const [client, side] = InMemoryTransport.createLinkedPair();
     await server.connect(side);
     const waiting = new Map<number, (m: any) => void>();
@@ -196,7 +200,7 @@ describe("MCP로 부르기", () => {
     const { call, init } = await connect();
     expect(init.result.instructions).toContain("지우기와 공개 범위");
     const { result } = await call("tools/list");
-    expect(result.tools.map((t: any) => t.name).sort()).toEqual(["sob_add", "sob_get", "sob_mark", "sob_push", "sob_search"]);
+    expect(result.tools.map((t: any) => t.name).sort()).toEqual(["sob_add", "sob_digest", "sob_get", "sob_mark", "sob_push", "sob_search"]);
     for (const t of result.tools) expect(t.inputSchema.type).toBe("object");
     const markTypes = result.tools.find((t: any) => t.name === "sob_mark").inputSchema.properties.type.enum;
     expect(markTypes).not.toContain("delete");
@@ -233,4 +237,24 @@ describe("sob_push", () => {
 it("시각은 시간대가 붙은 ISO", () => {
   expect(Timestamp.safeParse(isoNow()).success).toBe(true);
   expect(isoNow(new Date("2026-12-07T12:00:00Z"))).toMatch(/^2026-12-07T\d\d:00:00\.000[+-]\d\d:\d\d$/);
+});
+
+describe("sob_digest", () => {
+  const done = { entryId: ID, task: "digest" as const, result: "done" as const, detail: "깊은 요약" };
+
+  it("기본 3개까지 처리하고 결과와 남은 일감을 알려 준다", async () => {
+    const asked: unknown[] = [];
+    const res = await digest({ run: async (o) => (asked.push(o), { done: [done], stopped: null }), status: async () => STATUS }, {});
+    expect(asked).toEqual([{ limit: 3, entryId: undefined }]);
+    expect(text(res)).toBe(`✓ 요약 ${ID} — 깊은 요약\n남은 일감 2개 · 멈춘 일감 1개`);
+    expect(res.isError).toBeUndefined();
+  });
+
+  it("Claude를 못 쓰면 이유를 실패로, 로그인이 안 됐으면 로그인하라고", async () => {
+    const stopped = await digest({ run: async () => ({ done: [], stopped: "Claude 사용 한도" }), status: async () => STATUS }, {});
+    expect(stopped.isError).toBe(true);
+    expect(text(stopped)).toContain("Claude 사용 한도");
+    const out = await digest({ run: async () => Promise.reject(new ApiError("로그인이 안 돼 있음", null)), status: async () => STATUS }, { id: ID });
+    expect(out).toMatchObject({ isError: true, content: [{ text: "로그인이 안 돼 있음" }] });
+  });
 });

@@ -3,13 +3,14 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { apiBase, httpApi, macKeychain } from "@sob/client";
+import { runDigester, workerApi } from "@sob/digester";
 import { pushVault } from "@sob/vault-sync";
 import { INSTRUCTIONS, registerTools } from "./tools.js";
 
 async function main(): Promise<void> {
   const server = new McpServer({ name: "sob", version: "0.0.1" }, { instructions: INSTRUCTIONS });
   const api = httpApi(macKeychain());
-  registerTools(server, api, () => pushVault(api));
+  registerTools(server, api, () => pushVault(api), { run: runDigester, status: () => workerApi().jobs() });
   await server.connect(new StdioServerTransport());
   console.error(`SoB MCP 켜짐 — API ${apiBase()}`);
 }

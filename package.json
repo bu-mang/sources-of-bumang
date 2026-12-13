@@ -16,6 +16,7 @@
     "api:start": "pnpm --filter @sob/api start",
     "auth": "pnpm --filter @sob/api auth",
     "mcp": "pnpm --filter @sob/mcp cli",
-    "vault": "pnpm --filter @sob/vault-sync cli"
+    "vault": "pnpm --filter @sob/vault-sync cli",
+    "digest": "pnpm --filter @sob/digester cli"
   }
 }

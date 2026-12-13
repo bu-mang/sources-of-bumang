@@ -1,4 +1,4 @@
-// 도구 다섯 — 저장(sob_add) · 찾기(sob_search) · 자세히(sob_get) · 표시(sob_mark) · 보관소 보내기(sob_push).
+// 도구 여섯 — 저장(sob_add) · 찾기(sob_search) · 자세히(sob_get) · 표시(sob_mark) · 보관소 보내기(sob_push) · 지금 요약(sob_digest).
 // 입력 모양은 적재 규약(@sob/contract)의 조각을 그대로 쓰고, 보내기 전에 규약으로 한 번 더 검사한다.
 // 지우기 · 공개 범위 바꾸기는 넣지 않는다(12-07 결정 — 대화 중 실수 한 번이 크다).
 // 글(메모 · 일기 · 문서 · 인사이트)은 sob-vault에 파일로 쓰고 보낸다(원칙: 로컬이 상류, Claude의 결과도 파일 먼저).
@@ -24,9 +24,11 @@ import {
   type EntryView,
   type IngestResult,
   type ItemInput,
+  type JobsStatus,
 } from "@sob/contract";
 import { z } from "zod";
 import { ApiError, DEVICE, isoNow, type Api } from "@sob/client";
+import { describeOne, type WorkReport } from "@sob/digester";
 import { describe as describePush, type Report } from "@sob/vault-sync";
 
 export type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -245,6 +247,31 @@ export async function push(pushVault: () => Promise<Report>): Promise<ToolResult
   });
 }
 
+// ── sob_digest ──────────────────────────────────────────
+
+export const DigestInput = z.object({
+  id: Ulid.optional().describe("이 기록만 — 비우면 기다린 순서대로"),
+  limit: z.number().int().min(1).max(5).optional().describe("몇 개까지(기본 3). 하나에 1분쯤 걸린다"),
+});
+export type DigestInput = z.output<typeof DigestInput>;
+
+export type Digester = {
+  run(options: { limit: number; entryId?: string }): Promise<WorkReport>;
+  status(): Promise<JobsStatus>;
+};
+
+export async function digest(digester: Digester, input: DigestInput): Promise<ToolResult> {
+  return guard(async () => {
+    const report = await digester.run({ limit: input.limit ?? 3, entryId: input.id });
+    const { queued, failed } = await digester.status();
+    const lines = report.done.map(describeOne);
+    if (report.stopped) lines.push(`멈춤 — ${report.stopped}`);
+    else if (lines.length === 0) lines.push(input.id ? "이 기록에는 지금 할 일감이 없음(이미 끝났거나, 실패해서 쉬는 중)" : "지금 할 일감 없음");
+    lines.push(`남은 일감 ${queued}개 · 멈춘 일감 ${failed}개`);
+    return (report.stopped ? fail : ok)(lines.join("\n"));
+  });
+}
+
 // ── 등록 ────────────────────────────────────────────────
 
 export const INSTRUCTIONS = [
@@ -255,7 +282,7 @@ export const INSTRUCTIONS = [
   "글(메모 · 일기 · 문서 · 인사이트 · 돌아보기)은 이 도구로 저장하지 않는다 — sob-vault에 파일로 쓰고 sob_push로 보낸다.",
 ].join("\n");
 
-export function registerTools(server: McpServer, api: Api, pushVault: () => Promise<Report>): void {
+export function registerTools(server: McpServer, api: Api, pushVault: () => Promise<Report>, digester: Digester): void {
   server.registerTool(
     "sob_add",
     {
@@ -308,6 +335,17 @@ export function registerTools(server: McpServer, api: Api, pushVault: () => Prom
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     () => push(pushVault),
+  );
+  server.registerTool(
+    "sob_digest",
+    {
+      title: "지금 요약 · 분류",
+      description:
+        "기다리는 북마크 요약 · 기록 분류를 세 시간을 기다리지 않고 지금 처리한다. 결과는 sob_get으로 본다. 유저가 지금 요약해 달라고 할 때만 부른다.",
+      inputSchema: DigestInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    },
+    (input) => digest(digester, input),
   );
 }
 
