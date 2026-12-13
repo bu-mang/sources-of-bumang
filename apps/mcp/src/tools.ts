@@ -1,4 +1,4 @@
-// 도구 넷 — 저장(sob_add) · 찾기(sob_search) · 자세히(sob_get) · 표시(sob_mark).
+// 도구 다섯 — 저장(sob_add) · 찾기(sob_search) · 자세히(sob_get) · 표시(sob_mark) · 보관소 보내기(sob_push).
 // 입력 모양은 적재 규약(@sob/contract)의 조각을 그대로 쓰고, 보내기 전에 규약으로 한 번 더 검사한다.
 // 지우기 · 공개 범위 바꾸기는 넣지 않는다(12-07 결정 — 대화 중 실수 한 번이 크다).
 // 글(메모 · 일기 · 문서 · 인사이트)은 sob-vault에 파일로 쓰고 보낸다(원칙: 로컬이 상류, Claude의 결과도 파일 먼저).
@@ -26,8 +26,8 @@ import {
   type ItemInput,
 } from "@sob/contract";
 import { z } from "zod";
-import { ApiError, DEVICE, type Api } from "./api.js";
-import { isoNow } from "./time.js";
+import { ApiError, DEVICE, isoNow, type Api } from "@sob/client";
+import { describe as describePush, type Report } from "@sob/vault-sync";
 
 export type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -236,6 +236,15 @@ export async function get(api: Api, input: GetInput): Promise<ToolResult> {
   });
 }
 
+// ── sob_push ────────────────────────────────────────────
+
+export async function push(pushVault: () => Promise<Report>): Promise<ToolResult> {
+  return guard(async () => {
+    const report = await pushVault();
+    return report.problems.length ? fail(describePush(report)) : ok(describePush(report));
+  });
+}
+
 // ── 등록 ────────────────────────────────────────────────
 
 export const INSTRUCTIONS = [
@@ -243,10 +252,10 @@ export const INSTRUCTIONS = [
   DATA_NOT_ORDERS,
   "축 · 주제 · 태그 · 메모는 유저가 말한 것만 넣는다. 비워 두면 맥 작업자가 나중에 채운다.",
   "지우기와 공개 범위(blog) 바꾸기는 이 도구로 하지 않는다.",
-  "글(메모 · 일기 · 문서 · 인사이트 · 돌아보기)은 이 도구로 저장하지 않는다 — sob-vault에 파일로 쓰면 vault-sync가 보낸다.",
+  "글(메모 · 일기 · 문서 · 인사이트 · 돌아보기)은 이 도구로 저장하지 않는다 — sob-vault에 파일로 쓰고 sob_push로 보낸다.",
 ].join("\n");
 
-export function registerTools(server: McpServer, api: Api): void {
+export function registerTools(server: McpServer, api: Api, pushVault: () => Promise<Report>): void {
   server.registerTool(
     "sob_add",
     {
@@ -288,6 +297,17 @@ export function registerTools(server: McpServer, api: Api): void {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     (input) => mark(api, input),
+  );
+  server.registerTool(
+    "sob_push",
+    {
+      title: "보관소 보내기",
+      description:
+        "sob-vault의 글(상담 기록 · 문서 · 메모 · 일기)을 지금 SoB로 보낸다. 바뀐 것만 새 판이 된다. 머리말이 없는 파일에는 id · kind · created_at을 적는다(본문은 그대로) — 적은 파일이 있으면 sob-vault에 커밋할 게 생긴다. 유저가 보내라고 할 때만 부른다.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    () => push(pushVault),
   );
 }
 

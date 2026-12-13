@@ -5,8 +5,7 @@
 // SOB_API_URL로 다른 API(서버)를 가리킬 수 있다. 기본은 맥 개발 API(127.0.0.1:3400).
 import { createInterface } from "node:readline";
 import type { LoginResponse } from "@sob/contract";
-import { DEVICE, accountFor, apiBase } from "./api.js";
-import { macKeychain } from "./keychain.js";
+import { DEVICE, accountFor, apiBase, macKeychain } from "@sob/client";
 
 // 파이프로 들어오면(시험) 한 줄씩 읽는다.
 let piped: string[] | null = null;

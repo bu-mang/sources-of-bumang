@@ -1,9 +1,8 @@
 import { InMemoryTransport, McpServer } from "@modelcontextprotocol/server";
 import { Timestamp, checkEnvelope, type EntryDetail, type EntryView, type IngestResult, type ItemInput, type ListResponse } from "@sob/contract";
 import { describe, expect, it } from "vitest";
-import { ApiError, DEVICE, type Api } from "../src/api.js";
-import { isoNow } from "../src/time.js";
-import { INSTRUCTIONS, add, get, mark, registerTools, search } from "../src/tools.js";
+import { ApiError, DEVICE, isoNow, type Api } from "@sob/client";
+import { INSTRUCTIONS, add, get, mark, push, registerTools, search } from "../src/tools.js";
 
 // 지어낸 값만 쓴다.
 const ID = "01JFE0000000000000000000AA";
@@ -175,7 +174,7 @@ describe("MCP로 부르기", () => {
   async function connect() {
     const server = new McpServer({ name: "sob", version: "0.0.1" }, { instructions: INSTRUCTIONS });
     const f = fakeApi();
-    registerTools(server, f.api);
+    registerTools(server, f.api, async () => ({ created: ["notes/a.md"], revised: [], exists: [], problems: [], headed: [] }));
     const [client, side] = InMemoryTransport.createLinkedPair();
     await server.connect(side);
     const waiting = new Map<number, (m: any) => void>();
@@ -193,11 +192,11 @@ describe("MCP로 부르기", () => {
     return { call, init, f };
   }
 
-  it("도구는 넷 — 지우기 · 공개 바꾸기는 없다. 입력 모양은 JSON Schema로 나간다", async () => {
+  it("도구는 다섯 — 지우기 · 공개 바꾸기는 없다. 입력 모양은 JSON Schema로 나간다", async () => {
     const { call, init } = await connect();
     expect(init.result.instructions).toContain("지우기와 공개 범위");
     const { result } = await call("tools/list");
-    expect(result.tools.map((t: any) => t.name).sort()).toEqual(["sob_add", "sob_get", "sob_mark", "sob_search"]);
+    expect(result.tools.map((t: any) => t.name).sort()).toEqual(["sob_add", "sob_get", "sob_mark", "sob_push", "sob_search"]);
     for (const t of result.tools) expect(t.inputSchema.type).toBe("object");
     const markTypes = result.tools.find((t: any) => t.name === "sob_mark").inputSchema.properties.type.enum;
     expect(markTypes).not.toContain("delete");
@@ -212,6 +211,22 @@ describe("MCP로 부르기", () => {
     const bad = await call("tools/call", { name: "sob_mark", arguments: { id: ID, type: "delete" } });
     expect(bad.result?.isError ?? Boolean(bad.error)).toBe(true);
     expect(f.sent).toHaveLength(1);
+  });
+});
+
+describe("sob_push", () => {
+  const report = { created: ["notes/a.md"], revised: [], exists: ["goals.md"], problems: [], headed: ["notes/a.md"] };
+
+  it("보낸 결과를 알려 주고, 머리말을 적었으면 커밋하라고 한다", async () => {
+    const r = await push(async () => report);
+    expect(r.isError).toBeFalsy();
+    expect(text(r)).toContain("새로 1 · 새 판 0 · 그대로 1 · 문제 0");
+    expect(text(r)).toContain("커밋");
+  });
+
+  it("못 보낸 파일이 있으면 오류로 이유까지", async () => {
+    const r = await push(async () => ({ ...report, problems: [{ path: "etc/b.md", reason: "종류를 모름" }] }));
+    expect([r.isError, text(r).includes("etc/b.md: 종류를 모름")]).toEqual([true, true]);
   });
 });
 

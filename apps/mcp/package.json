@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
+    "@sob/client": "workspace:*",
     "@sob/contract": "workspace:*",
+    "@sob/vault-sync": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

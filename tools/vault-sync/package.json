@@ -1,0 +1,30 @@
+{
+  "name": "@sob/vault-sync",
+  "version": "0.0.1",
+  "private": true,
+  "description": "sob-vault의 md를 규약에 맞춰 SoB로 보낸다",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "cli": "pnpm -w run build && node dist/cli.js"
+  },
+  "dependencies": {
+    "@sob/client": "workspace:*",
+    "@sob/contract": "workspace:*",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

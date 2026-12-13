@@ -1,0 +1,25 @@
+{
+  "name": "@sob/client",
+  "version": "0.0.1",
+  "private": true,
+  "description": "맥에서 SoB API를 부르는 공통 층 — 키체인 토큰, 묶음 보내기, 조회",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@sob/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

@@ -2,13 +2,14 @@
 // 표준 출력은 MCP 통신 전용이다. 기록은 표준 오류로만 남긴다.
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { apiBase, httpApi } from "./api.js";
-import { macKeychain } from "./keychain.js";
+import { apiBase, httpApi, macKeychain } from "@sob/client";
+import { pushVault } from "@sob/vault-sync";
 import { INSTRUCTIONS, registerTools } from "./tools.js";
 
 async function main(): Promise<void> {
   const server = new McpServer({ name: "sob", version: "0.0.1" }, { instructions: INSTRUCTIONS });
-  registerTools(server, httpApi(macKeychain()));
+  const api = httpApi(macKeychain());
+  registerTools(server, api, () => pushVault(api));
   await server.connect(new StdioServerTransport());
   console.error(`SoB MCP 켜짐 — API ${apiBase()}`);
 }
