@@ -7,6 +7,8 @@ import { isoNow } from "./time.js";
 /** MCP가 로그인하는 기기 — "나" 기기다(Claude Code 세션에서 시킨 일은 내가 한 일, 12-07 결정). */
 export const DEVICE = "mac-claude";
 export const DEFAULT_API_URL = "http://127.0.0.1:3400";
+/** 이름을 밝힌다 — Node 기본값("node")은 서버 앞의 Cloudflare가 봇으로 보고 403으로 막는다. */
+export const USER_AGENT = "sob-client/1.0";
 
 export const LOGIN_HINT = "터미널에서 `pnpm mcp login`으로 로그인해 주세요(sources-of-bumang 폴더)";
 
@@ -41,7 +43,7 @@ export function httpApi(keychain: Keychain, base = apiBase()): Api {
     try {
       res = await fetch(base + path, {
         method,
-        headers: { authorization: `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
+        headers: { authorization: `Bearer ${token}`, "user-agent": USER_AGENT, ...(body ? { "content-type": "application/json" } : {}) },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(15_000),
       });

@@ -5,7 +5,7 @@
 // SOB_API_URL로 다른 API(서버)를 가리킬 수 있다. 기본은 맥 개발 API(127.0.0.1:3400).
 import { createInterface } from "node:readline";
 import type { LoginResponse } from "@sob/contract";
-import { DEVICE, accountFor, apiBase, macKeychain } from "@sob/client";
+import { DEVICE, USER_AGENT, accountFor, apiBase, macKeychain } from "@sob/client";
 
 // 파이프로 들어오면(시험) 한 줄씩 읽는다.
 let piped: string[] | null = null;
@@ -57,7 +57,11 @@ async function ask(question: string, { hidden = false } = {}): Promise<string> {
 
 async function request(base: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: unknown }> {
   try {
-    const res = await fetch(base + path, { ...init, signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(base + path, {
+      ...init,
+      headers: { ...(init?.headers as Record<string, string> | undefined), "user-agent": USER_AGENT },
+      signal: AbortSignal.timeout(15_000),
+    });
     return { status: res.status, body: await res.json().catch(() => null) };
   } catch {
     throw new Error(`SoB API에 닿지 않음(${base}) — 맥에서는 \`pnpm api:start\`로 켜 두세요`);
