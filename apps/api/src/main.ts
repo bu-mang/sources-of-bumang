@@ -9,9 +9,10 @@ async function main(): Promise<void> {
   app.useBodyParser("json", { limit: "20mb" });
   app.enableShutdownHooks();
   const port = Number(process.env.PORT ?? 3400);
-  // 배포(5단계) 전까지는 맥 안에서만 연다. 배포 때는 Cloudflare Tunnel 뒤에서 TRUST_CLOUDFLARE=1로.
-  await app.listen(port, "127.0.0.1");
-  console.log(`SoB API — http://127.0.0.1:${port}`);
+  // 기본은 이 기기 안에서만. 서버의 컨테이너에서는 HOST=0.0.0.0 — 포트는 밖으로 열지 않고 nginx만 들어온다.
+  const host = process.env.HOST ?? "127.0.0.1";
+  await app.listen(port, host);
+  console.log(`SoB API — http://${host}:${port}`);
 }
 
 void main();
