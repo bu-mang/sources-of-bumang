@@ -1,21 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-label="SoB 구조: 맥의 mcp와 vault-sync가 client로 서버의 api를 부르고, 모두 contract의 규약을 따른다">
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;fill:#13242e}.g{font-size:19px;font-weight:800}.n{font-size:17px;font-weight:700}.s{font-size:14px;fill:#3d525d}.a{stroke:#13242e;stroke-width:2;fill:none;marker-end:url(#a)}.d{stroke:#c80f73;stroke-width:2;stroke-dasharray:6 5}</style>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#13242e"/></marker></defs>
-<rect width="1000" height="560" rx="16" fill="#bfe3ee"/>
-<rect x="20" y="20" width="680" height="370" rx="16" fill="#fbfbf2" stroke="#a8551b" stroke-width="1.5"/><text x="40" y="52" class="g">맥</text>
-<rect x="780" y="20" width="200" height="370" rx="16" fill="#fbfbf2" stroke="#a8551b" stroke-width="1.5"/><text x="798" y="52" class="g">서버</text>
-<rect x="40" y="84" width="170" height="76" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3" stroke-dasharray="6 5"/><text x="125.0" y="118" text-anchor="middle" class="n">Claude Code</text><text x="125.0" y="139" text-anchor="middle" class="s">“이 링크 저장해줘”</text>
-<rect x="40" y="264" width="170" height="84" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3" stroke-dasharray="6 5"/><text x="125.0" y="292" text-anchor="middle" class="n">sob-vault</text><text x="125.0" y="313" text-anchor="middle" class="s">글 파일</text><text x="125.0" y="332" text-anchor="middle" class="s">(따로 있는 비공개 레포)</text>
-<rect x="270" y="78" width="180" height="88" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3"/><text x="360.0" y="108" text-anchor="middle" class="n">apps/mcp</text><text x="360.0" y="129" text-anchor="middle" class="s">Claude가 쓰는 도구</text><text x="360.0" y="148" text-anchor="middle" class="s">저장 · 찾기 · 표시</text>
-<rect x="270" y="262" width="180" height="88" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3"/><text x="360.0" y="292" text-anchor="middle" class="n">tools/vault-sync</text><text x="360.0" y="313" text-anchor="middle" class="s">글을 한꺼번에 보냄</text><text x="360.0" y="332" text-anchor="middle" class="s">매주 일요일 21시</text>
-<rect x="510" y="170" width="170" height="88" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3"/><text x="595.0" y="200" text-anchor="middle" class="n">packages/client</text><text x="595.0" y="221" text-anchor="middle" class="s">API를 부르는 공통 코드</text><text x="595.0" y="240" text-anchor="middle" class="s">토큰은 맥 키체인</text>
-<rect x="796" y="170" width="168" height="88" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3"/><text x="880.0" y="200" text-anchor="middle" class="n">apps/api</text><text x="880.0" y="221" text-anchor="middle" class="s">받기 · 저장 · 검색</text><text x="880.0" y="240" text-anchor="middle" class="s">로그인 (NestJS)</text>
-<rect x="796" y="310" width="168" height="60" rx="9" fill="#ffffff" stroke="#a8551b" stroke-width="1.3"/><text x="880.0" y="336" text-anchor="middle" class="n">PostgreSQL</text><text x="880.0" y="357" text-anchor="middle" class="s">Drizzle</text>
-<path class="a" d="M210 122H268"/><path class="a" d="M210 306H268"/>
-<path class="a" d="M360 166V260"/><text x="370" y="218" class="s">sob_push</text>
-<path class="a" d="M450 122H595V168"/><path class="a" d="M450 306H595V260"/>
-<path class="a" d="M680 214H794"/><text x="740" y="204" text-anchor="middle" class="s">HTTPS</text>
-<path class="a" d="M880 258V308"/>
-<path class="d" d="M360 390V446"/><path class="d" d="M880 390V446"/>
-<rect x="20" y="448" width="960" height="88" rx="9" fill="#ffe1f0" stroke="#c80f73" stroke-width="2"/><text x="500.0" y="488" text-anchor="middle" class="n">packages/contract</text><text x="500.0" y="509" text-anchor="middle" class="s">적재 규약(zod). 보내는 쪽과 받는 쪽이 모두 이 모양을 따르고, 여기서 TypeScript 타입이 나와요</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -14 1050 586" role="img" aria-label="맥과 방문자의 요청이 Cloudflare를 거쳐 서버의 nginx로 들어가고, 블로그와 SoB가 PostgreSQL 하나를 나눠 쓰며, 백업이 S3로 가는 구조도">
+<style>text{fill:#eaf3f5;font:500 16px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}.s{font-size:14px;font-weight:400;fill:#b4c8d0}.t{font-size:19px;font-weight:800}.l{fill:#1b3039;stroke:#d99a66;stroke-width:1.5}.b{fill:#274350;stroke:#d99a66;stroke-width:1}.a{stroke:#eaf3f5;stroke-width:2;fill:none}.h{stroke:#ff6db5;stroke-width:2.5;fill:none}</style>
+<rect x="-24" y="-14" width="1050" height="586" rx="18" fill="#0d1c24"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#eaf3f5"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6db5"/></marker></defs>
+<rect class="l" x="10" y="20" width="240" height="64" rx="14"/><text class="t" x="28" y="59">블로그 방문자</text>
+<rect class="l" x="10" y="112" width="240" height="388" rx="18"/><text class="t" x="28" y="146">내 맥</text>
+<rect class="b" x="26" y="164" width="208" height="84" rx="8"/><text x="40" y="192">sob-vault 글 파일</text><text class="s" x="40" y="213">일기 · 문서 · 상담 기록</text><text class="s" x="40" y="233">매주 일요일 21시에 보냄</text>
+<rect class="b" x="26" y="264" width="208" height="84" rx="8"/><text x="40" y="292">Claude Code (MCP)</text><text class="s" x="40" y="313">북마크 · 탐구 주제</text><text class="s" x="40" y="333">저장하는 즉시 보냄</text>
+<rect x="26" y="408" width="208" height="68" rx="8" fill="#ff6db5"/><text x="40" y="437" style="fill:#1c0712">백업 열쇠</text><text class="s" x="40" y="459" style="fill:#1c0712">맥 키체인에 보관</text>
+<rect class="l" x="310" y="20" width="86" height="480" rx="18"/><text class="t" x="353" y="250" text-anchor="middle" style="font-size:14px">Cloudflare</text><text class="s" x="353" y="273" text-anchor="middle">웹의 입구</text>
+<path class="a" marker-end="url(#a)" d="M250 52H308"/><path class="a" marker-end="url(#a)" d="M234 206H308"/><path class="a" marker-end="url(#a)" d="M234 306H308"/>
+<rect class="l" x="460" y="20" width="290" height="480" rx="18"/><text class="t" x="478" y="54">서버 (EC2)</text>
+<rect class="b" x="478" y="74" width="254" height="56" rx="8"/><text x="605" y="98" text-anchor="middle">nginx</text><text class="s" x="605" y="118" text-anchor="middle">주소를 보고 나눠 줌</text>
+<path class="a" marker-end="url(#a)" d="M396 102H476"/>
+<rect class="b" x="478" y="184" width="118" height="66" rx="8"/><text x="537" y="212" text-anchor="middle">블로그</text><text class="s" x="537" y="234" text-anchor="middle">bumang.xyz</text>
+<rect class="b" x="614" y="184" width="118" height="66" rx="8" style="stroke:#ff6db5;stroke-width:2.5"/><text x="673" y="212" text-anchor="middle">SoB API</text><text class="s" x="673" y="234" text-anchor="middle" style="font-size:13px">sob.bumang.xyz</text>
+<path class="a" marker-end="url(#a)" d="M537 130V182"/><path class="a" marker-end="url(#a)" d="M673 130V182"/>
+<rect class="b" x="478" y="308" width="254" height="168" rx="8"/><text x="605" y="336" text-anchor="middle">PostgreSQL 19</text><text class="s" x="605" y="357" text-anchor="middle">서버 하나, 데이터베이스 둘</text>
+<rect class="l" x="490" y="374" width="108" height="64" rx="6"/><text x="544" y="412" text-anchor="middle">블로그 DB</text><rect class="l" x="612" y="374" width="108" height="64" rx="6" style="stroke:#ff6db5;stroke-width:2.5"/><text x="666" y="412" text-anchor="middle">SoB DB</text><text class="s" x="605" y="461" text-anchor="middle">서로는 못 들어감</text>
+<path class="a" marker-end="url(#a)" d="M537 250V306"/><path class="a" marker-end="url(#a)" d="M673 250V306"/>
+<rect class="l" x="830" y="20" width="162" height="480" rx="18"/><text class="t" x="848" y="54">S3</text>
+<rect class="b" x="844" y="74" width="134" height="66" rx="8"/><text x="858" y="102">블로그 이미지</text><text class="s" x="858" y="124">누구나 봄</text>
+<rect class="b" x="844" y="306" width="134" height="66" rx="8"/><text x="858" y="334">블로그 백업</text><text class="s" x="858" y="356">비공개</text>
+<rect x="844" y="396" width="134" height="66" rx="8" fill="#ff6db5"/><text x="858" y="424" style="fill:#1c0712">SoB 백업</text><text class="s" x="858" y="446" style="fill:#1c0712">비공개 + 암호화</text>
+<path class="a" marker-end="url(#a)" d="M732 339H842"/><text class="s" x="790" y="330" text-anchor="middle" style="font-size:13px">매일 11시</text>
+<path class="h" marker-end="url(#h)" d="M732 429H842"/><text class="s" x="790" y="420" text-anchor="middle" style="font-size:13px">일 22시</text>
+<path class="h" stroke-dasharray="7 6" marker-end="url(#h)" d="M130 476V535H911V464"/><rect x="440" y="522" width="262" height="26" fill="#0d1c24"/><text x="571" y="541" text-anchor="middle">SoB 백업은 이 열쇠로만 풀려요</text>
 </svg>

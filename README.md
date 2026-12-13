@@ -4,7 +4,7 @@
 
 ## 구조
 
-![SoB 구조 — 맥의 mcp와 vault-sync가 client로 서버의 api를 부르고, 모두 contract의 규약을 따른다](docs/architecture.svg)
+![SoB 배포 지도 — 맥의 글과 북마크가 Cloudflare를 거쳐 서버의 SoB API로 들어가고, DB는 블로그와 PostgreSQL 하나를 나눠 쓰며, 암호화한 백업이 S3로 간다](docs/architecture.svg)
 
 pnpm workspace로 묶은 모노레포다.
 
